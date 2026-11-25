@@ -45,6 +45,9 @@
   The example app uses `chatview` 4.0.0 and `material_ui`, and its Android project uses
   Gradle 9.5.0, Android Gradle plugin 9.3.1, Kotlin 2.4.20 and compile SDK 36. Voice messages can be
   recorded on macOS.
+* **Feat**: [65](https://github.com/SimformSolutionsPvtLtd/chatview_connect/pull/65) Added AI
+  coding-agent skill `chatview-connect-firebase` in `skills/`. Install it in your app with
+  [`dart run skills@ get`](https://dart.dev/tools/pub/package-skills).
 
 ## 3.0.0
 

@@ -80,7 +80,7 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
       final messageCollectionRef = _messageCollectionRef(chatId);
       final newMessage = message.copyWith(
         message: url,
-        updateAt: message.createdAt,
+        updatedAt: message.createdAt,
         status: MessageStatus.delivered,
       );
 

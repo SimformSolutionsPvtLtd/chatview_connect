@@ -83,7 +83,7 @@ abstract final class ChatViewFireStoreCollections {
           ? FieldValue.serverTimestamp()
           : Timestamp.fromDate(createAtDateTime);
     }
-    if (message?.updateAt case final updateAtDateTime?) {
+    if (message?.updatedAt case final updateAtDateTime?) {
       data[_updateAt] = updateAtDateTime.isNow
           ? FieldValue.serverTimestamp()
           : Timestamp.fromDate(updateAtDateTime);

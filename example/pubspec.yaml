@@ -40,7 +40,7 @@ dependencies:
   uuid: ^4.5.1
   intl:
   audio_waveforms: ^2.0.1
-  chatview: ^3.0.0
+  chatview: ^3.1.0
 
   flutter_svg: ^2.1.0
 

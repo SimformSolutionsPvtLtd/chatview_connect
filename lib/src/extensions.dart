@@ -303,8 +303,8 @@ extension NullablMessageExtension on Message? {
   /// - A positive value if the other message's update timestamp is null
   /// (considered later) or occurs after this message's update timestamp.
   int compareUpdateAt(Message? message) {
-    final dateTime = this?.updateAt;
-    return dateTime.compareWith(message?.updateAt);
+    final dateTime = this?.updatedAt;
+    return dateTime.compareWith(message?.updatedAt);
   }
 }
 

@@ -1,6 +1,6 @@
 name: chatview_connect
 description: "Specialized wrapper for chatview package providing seamless integration with Database & Storage for your flutter chat app."
-version: 3.0.0
+version: 3.1.0
 issue_tracker: https://github.com/SimformSolutionsPvtLtd/chatview_connect/issues
 homepage: https://github.com/SimformSolutionsPvtLtd/chatview_connect
 topics:
@@ -21,7 +21,7 @@ environment:
   sdk: '>=3.4.0 <4.0.0'
 
 dependencies:
-  chatview_utils: 3.0.0
+  chatview_utils: ">=3.1.0 <3.2.0"
 
   cloud_firestore: ^6.1.1
   firebase_storage: ^13.0.5

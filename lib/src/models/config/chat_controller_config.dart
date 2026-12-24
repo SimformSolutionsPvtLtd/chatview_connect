@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 
 import '../chat_room_display_metadata.dart';
 import '../chat_room_metadata.dart';

@@ -1,7 +1,7 @@
 import 'package:chatview/chatview.dart';
 import 'package:chatview_connect/chatview_connect.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import '../../chat_list/widgets/user_activity_tile.dart';
 

@@ -2,6 +2,7 @@
 
 * **Fix**: [66](https://github.com/SimformSolutionsPvtLtd/chatview_connect/issues/66) Update
   `chatview_utils` to `>=3.1.0 <3.2.0` so `chatview_connect` resolves with `chatview` 3.1.0.
+* **Chore**: Use `flutter/foundation.dart` instead of the deprecated Material import.
 
 ## 3.0.0
 

@@ -362,44 +362,46 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
         ChatViewFireStoreCollections.chatParticipantsCollection(collectionPath)
             .toQuery(limit: limit);
 
-    return userCollection.snapshots().where((userSnapshot) {
-      // Check if there are any document changes for other users
-      final docChanges = userSnapshot.docChanges;
-      if (docChanges.isEmpty) return true;
+    return userCollection
+        .snapshots()
+        .where((userSnapshot) {
+          // Check if there are any document changes for other users
+          final docChanges = userSnapshot.docChanges;
+          if (docChanges.isEmpty) return true;
 
-      final hasOtherUserChanges = listenChangesForCurrentUser ||
-          docChanges.any((change) => change.doc.id != userId);
-      return hasOtherUserChanges;
-    }).switchMap(
-      (userSnapshot) {
-        final docs = userSnapshot.docs;
-        if (docs.isEmpty) {
-          return Stream.error('No users found in chat ID: $currentChatID');
-        }
-        final docsLength = docs.length;
-        final listOfChatParticipantStream = <Stream<ChatRoomParticipant>>[];
-        for (var i = 0; i < docsLength; i++) {
-          final doc = docs[i];
-          final chatUserId = doc.id;
-          if (!includeCurrentUser && chatUserId == userId) {
-            continue;
+          final hasOtherUserChanges =
+              listenChangesForCurrentUser ||
+              docChanges.any((change) => change.doc.id != userId);
+          return hasOtherUserChanges;
+        })
+        .switchMap((userSnapshot) {
+          final docs = userSnapshot.docs;
+          if (docs.isEmpty) {
+            return Stream.error('No users found in chat ID: $currentChatID');
           }
-          final chatRoomUser = doc.data();
-          if (chatRoomUser == null) continue;
-          listOfChatParticipantStream.add(
-            _getUserInfoWithStatusStream(chatUserId).map(
-              (userResult) => chatRoomUser.copyWith(
-                chatUser: userResult.user,
-                userActiveStatus: userResult.userActiveStatus,
+          final docsLength = docs.length;
+          final listOfChatParticipantStream = <Stream<ChatRoomParticipant>>[];
+          for (var i = 0; i < docsLength; i++) {
+            final doc = docs[i];
+            final chatUserId = doc.id;
+            if (!includeCurrentUser && chatUserId == userId) {
+              continue;
+            }
+            final chatRoomUser = doc.data();
+            if (chatRoomUser == null) continue;
+            listOfChatParticipantStream.add(
+              _getUserInfoWithStatusStream(chatUserId).map(
+                (userResult) => chatRoomUser.copyWith(
+                  chatUser: userResult.user,
+                  userActiveStatus: userResult.userActiveStatus,
+                ),
               ),
-            ),
-          );
-        }
-        return listOfChatParticipantStream.isEmpty
-            ? Stream.value([])
-            : Rx.combineLatestList(listOfChatParticipantStream);
-      },
-    );
+            );
+          }
+          return listOfChatParticipantStream.isEmpty
+              ? Stream.value([])
+              : Rx.combineLatestList(listOfChatParticipantStream);
+        });
   }
 
   @override
@@ -421,8 +423,9 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
     required String userId,
   }) async {
     try {
-      final chatRoomResult =
-          await ChatViewFireStoreCollections.chatCollection().doc(chatId).get();
+      final chatRoomResult = await ChatViewFireStoreCollections.chatCollection()
+          .doc(chatId)
+          .get();
 
       final chatRoom = chatRoomResult.data();
 
@@ -474,9 +477,7 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
         .map(_getUsersFromSnapshot);
   }
 
-  List<ChatUser> _getUsersFromSnapshot(
-    QuerySnapshot<ChatUser?> result,
-  ) {
+  List<ChatUser> _getUsersFromSnapshot(QuerySnapshot<ChatUser?> result) {
     final docs = result.docs;
     final docsLength = docs.length;
     return <ChatUser>[
@@ -507,7 +508,8 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
     ValueGetter<ChatRoomParticipant>? ifDataNotFound,
   }) async {
     try {
-      final data = chatRoomUserData ??
+      final data =
+          chatRoomUserData ??
           <String, dynamic>{
             if (typingStatus case final status?) _typingStatus: status.name,
             if (membershipStatus case final status?) ...{
@@ -516,8 +518,9 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
             },
             if (pinStatus case final status?) ...{
               _pinStatus: status.name,
-              _pinStatusTimestamp:
-                  pinStatus.isPinned ? FieldValue.serverTimestamp() : null,
+              _pinStatusTimestamp: pinStatus.isPinned
+                  ? FieldValue.serverTimestamp()
+                  : null,
             },
             if (muteStatus case final status?) _muteStatus: status.name,
           };
@@ -539,8 +542,8 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
             participant: ifDataNotFound(),
           );
         case FirestoreExceptionType.notFound ||
-              FirestoreExceptionType.permissionDenied ||
-              FirestoreExceptionType.unknown:
+            FirestoreExceptionType.permissionDenied ||
+            FirestoreExceptionType.unknown:
           if (retry == 0) rethrow;
           return updateChatRoomUserMetadata(
             retry: --retry,
@@ -600,7 +603,7 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
             status: userStatus,
           );
         case FirestoreExceptionType.permissionDenied ||
-              FirestoreExceptionType.unknown:
+            FirestoreExceptionType.unknown:
           if (retry == 0) return false;
           return updateUserActiveStatus(
             retry: --retry,
@@ -623,11 +626,7 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
       return true;
     } on FirebaseException catch (_) {
       if (retry == 0) return false;
-      return _setUserActiveStatus(
-        retry: --retry,
-        id: id,
-        status: status,
-      );
+      return _setUserActiveStatus(retry: --retry, id: id, status: status);
     }
   }
 
@@ -640,43 +639,39 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
   }) {
     final userCollection =
         ChatViewFireStoreCollections.chatParticipantsCollection(
-      _chatRoomCollectionPath(chatId),
-    ).toQuery(limit: limit);
+          _chatRoomCollectionPath(chatId),
+        ).toQuery(limit: limit);
 
-    return userCollection.snapshots().switchMap(
-      (userSnapshot) {
-        final docs = userSnapshot.docs;
-        final docsLength = docs.length;
-        final users = <String, ChatRoomParticipant>{};
-        for (var i = 0; i < docsLength; i++) {
-          final chatRoomUser = docs[i].data();
-          if (chatRoomUser == null) continue;
-          final chatUserId = chatRoomUser.userId;
-          if (chatUserId == userId) continue;
-          users[chatUserId] = chatRoomUser;
-        }
-        if (!observeUserInfoChanges) return Stream.value(users);
+    return userCollection.snapshots().switchMap((userSnapshot) {
+      final docs = userSnapshot.docs;
+      final docsLength = docs.length;
+      final users = <String, ChatRoomParticipant>{};
+      for (var i = 0; i < docsLength; i++) {
+        final chatRoomUser = docs[i].data();
+        if (chatRoomUser == null) continue;
+        final chatUserId = chatRoomUser.userId;
+        if (chatUserId == userId) continue;
+        users[chatUserId] = chatRoomUser;
+      }
+      if (!observeUserInfoChanges) return Stream.value(users);
 
-        final newUsers = users.values.toList();
-        final usersLength = newUsers.length;
-        final chatRoomParticipantWithInfo = <Stream<ChatRoomParticipant>>[
-          for (var i = 0; i < usersLength; i++)
-            if (newUsers[i] case final chatRoomUser)
-              _getUserInfoWithStatusStream(chatRoomUser.userId).map(
-                (userResult) {
-                  final user = chatRoomUser.copyWith(
-                    chatUser: userResult.user,
-                    userActiveStatus: userResult.userActiveStatus,
-                  );
-                  users[chatRoomUser.userId] = user;
-                  return user;
-                },
-              ),
-        ];
+      final newUsers = users.values.toList();
+      final usersLength = newUsers.length;
+      final chatRoomParticipantWithInfo = <Stream<ChatRoomParticipant>>[
+        for (var i = 0; i < usersLength; i++)
+          if (newUsers[i] case final chatRoomUser)
+            _getUserInfoWithStatusStream(chatRoomUser.userId).map((userResult) {
+              final user = chatRoomUser.copyWith(
+                chatUser: userResult.user,
+                userActiveStatus: userResult.userActiveStatus,
+              );
+              users[chatRoomUser.userId] = user;
+              return user;
+            }),
+      ];
 
-        return Rx.combineLatest(chatRoomParticipantWithInfo, (_) => users);
-      },
-    );
+      return Rx.combineLatest(chatRoomParticipantWithInfo, (_) => users);
+    });
   }
 
   Future<List<ChatRoomParticipant>> _getChatRoomParticipantsWithDetails({
@@ -695,8 +690,8 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
 
     final userCollectionSnapshot =
         await ChatViewFireStoreCollections.chatParticipantsCollection(
-      collectionPath,
-    ).get();
+          collectionPath,
+        ).get();
 
     final docs = userCollectionSnapshot.docs;
     if (docs.isEmpty) {
@@ -717,17 +712,17 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
       if (chatRoomUser == null) continue;
       chatRoomParticipants[chatUserId] = chatRoomUser;
       chatRoomUsersInfoFutures.add(
-        _usersCollectionRef().doc(chatUserId).get().then(
-          (chatUserDoc) {
-            final userData = chatUserDoc.data() ??
-                ChatUser(id: chatUserId, name: 'Unknown User');
-            final chatRoomUser = chatRoomParticipants[chatUserId];
-            if (chatRoomUser != null) {
-              chatRoomParticipants[chatUserId] =
-                  chatRoomUser.copyWith(chatUser: userData);
-            }
-          },
-        ),
+        _usersCollectionRef().doc(chatUserId).get().then((chatUserDoc) {
+          final userData =
+              chatUserDoc.data() ??
+              ChatUser(id: chatUserId, name: 'Unknown User');
+          final chatRoomUser = chatRoomParticipants[chatUserId];
+          if (chatRoomUser != null) {
+            chatRoomParticipants[chatUserId] = chatRoomUser.copyWith(
+              chatUser: userData,
+            );
+          }
+        }),
       );
     }
 
@@ -745,34 +740,32 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
   }) {
     final chatRoomCollection =
         ChatViewFireStoreCollections.userConversationsCollection(
-      userId: userId,
-    );
-
-    return chatRoomCollection.snapshots().switchMap(
-      (userChatsSnapshot) {
-        final docs = userChatsSnapshot.docs;
-        if (docs.isEmpty) return Stream.value([]);
-        return _getChatsWithLastMessageStream(
-          limit: limit,
           userId: userId,
-          sortBy: sortBy,
-          userChatsSnapshot: docs,
-          chatRoomId: (snapshot) => snapshot.id,
-        ).switchMap(
-          (chatLastMessages) => chatLastMessages.isEmpty
-              ? Stream.value([])
-              : CombineLatestStream(
-                  _getChatsStream(
-                    userId: userId,
-                    chatLastMessages: chatLastMessages,
-                    includeEmptyChats: includeEmptyChats,
-                    includeUnreadMessagesCount: includeUnreadMessagesCount,
-                  ),
-                  (chats) => chats.toNonEmpty,
-                ),
         );
-      },
-    );
+
+    return chatRoomCollection.snapshots().switchMap((userChatsSnapshot) {
+      final docs = userChatsSnapshot.docs;
+      if (docs.isEmpty) return Stream.value([]);
+      return _getChatsWithLastMessageStream(
+        limit: limit,
+        userId: userId,
+        sortBy: sortBy,
+        userChatsSnapshot: docs,
+        chatRoomId: (snapshot) => snapshot.id,
+      ).switchMap(
+        (chatLastMessages) => chatLastMessages.isEmpty
+            ? Stream.value([])
+            : CombineLatestStream(
+                _getChatsStream(
+                  userId: userId,
+                  chatLastMessages: chatLastMessages,
+                  includeEmptyChats: includeEmptyChats,
+                  includeUnreadMessagesCount: includeUnreadMessagesCount,
+                ),
+                (chats) => chats.toNonEmpty,
+              ),
+      );
+    });
   }
 
   List<Stream<ChatRoom>> _getChatsStream({
@@ -815,27 +808,25 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
       if (shouldSkipSnapshot?.call(snapshot) ?? false) continue;
 
       messageStreams.add(
-        _getLastMessageStream(chatRoomId: chatId, userId: userId).map(
-          (message) => chats[chatId] = message,
-        ),
+        _getLastMessageStream(
+          chatRoomId: chatId,
+          userId: userId,
+        ).map((message) => chats[chatId] = message),
       );
     }
 
-    return CombineLatestStream(
-      messageStreams,
-      (_) {
-        if (sortBy.isNewestFirst) {
-          chats = Map.fromEntries(
-            chats.entries.toList()
-              ..sort((e1, e2) => e2.value.compareUpdateAt(e1.value)),
-          );
-        }
-        if (limit != null) {
-          chats = Map.fromEntries(chats.entries.take(limit));
-        }
-        return chats;
-      },
-    );
+    return CombineLatestStream(messageStreams, (_) {
+      if (sortBy.isNewestFirst) {
+        chats = Map.fromEntries(
+          chats.entries.toList()
+            ..sort((e1, e2) => e2.value.compareUpdateAt(e1.value)),
+        );
+      }
+      if (limit != null) {
+        chats = Map.fromEntries(chats.entries.take(limit));
+      }
+      return chats;
+    });
   }
 
   @override
@@ -848,43 +839,44 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
   }) {
     final chatRoomCollection =
         ChatViewFireStoreCollections.userConversationsCollection(
-      userId: userId,
-    );
+          userId: userId,
+        );
 
     return chatRoomCollection
         .snapshots()
         .where((snapshot) => snapshot.docChanges.isNotEmpty)
-        .switchMap(
-      (userChatsSnapshot) {
-        final docs = userChatsSnapshot.docChanges;
-        final docsLength = docs.length;
+        .switchMap((userChatsSnapshot) {
+          final docs = userChatsSnapshot.docChanges;
+          final docsLength = docs.length;
 
-        final streams = <Stream<ChatRoom>>[];
+          final streams = <Stream<ChatRoom>>[];
 
-        for (var i = 0; i < docsLength; i++) {
-          final snapshot = docs[i];
-          final chatId = snapshot.doc.id;
-          if (snapshot.type == DocumentChangeType.removed) {
-            onRemovedChat?.call(chatId);
-            continue;
+          for (var i = 0; i < docsLength; i++) {
+            final snapshot = docs[i];
+            final chatId = snapshot.doc.id;
+            if (snapshot.type == DocumentChangeType.removed) {
+              onRemovedChat?.call(chatId);
+              continue;
+            }
+
+            streams.add(
+              _getLastMessageStream(
+                chatRoomId: chatId,
+                userId: userId,
+              ).switchMap(
+                (message) => _retrieveChatRoomWithParticipants(
+                  userId: userId,
+                  chatId: chatId,
+                  lastMessage: message,
+                  includeEmptyChats: includeEmptyChats,
+                  includeUnreadMessagesCount: includeUnreadMessagesCount,
+                ),
+              ),
+            );
           }
 
-          streams.add(
-            _getLastMessageStream(chatRoomId: chatId, userId: userId).switchMap(
-              (message) => _retrieveChatRoomWithParticipants(
-                userId: userId,
-                chatId: chatId,
-                lastMessage: message,
-                includeEmptyChats: includeEmptyChats,
-                includeUnreadMessagesCount: includeUnreadMessagesCount,
-              ),
-            ),
-          );
-        }
-
-        return Rx.merge(streams);
-      },
-    );
+          return Rx.merge(streams);
+        });
   }
 
   Stream<ChatRoom> _retrieveChatRoomWithParticipants({
@@ -896,35 +888,30 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
   }) {
     return _chatRoomStream(userId: userId, chatRoomId: chatId)
         .distinct((previous, next) => previous == next)
-        .where(
-          (chatRoom) {
-            final isInvalidChatRoom = chatRoom == null ||
-                (!includeEmptyChats &&
-                    chatRoom.chatRoomType.isOneToOne &&
-                    chatRoom.lastMessage == null);
-            return !isInvalidChatRoom;
-          },
-        )
+        .where((chatRoom) {
+          final isInvalidChatRoom =
+              chatRoom == null ||
+              (!includeEmptyChats &&
+                  chatRoom.chatRoomType.isOneToOne &&
+                  chatRoom.lastMessage == null);
+          return !isInvalidChatRoom;
+        })
         .cast<ChatRoom>()
-        .switchMap(
-          (chatRoom) {
-            return getChatRoomParticipantsStream(
+        .switchMap((chatRoom) {
+          return getChatRoomParticipantsStream(
+            userId: userId,
+            chatId: chatRoom.chatId,
+            includeCurrentUser: true,
+            listenChangesForCurrentUser: true,
+          ).switchMap(
+            (participants) => _getChatRoomFromParticipantsStream(
               userId: userId,
-              chatId: chatRoom.chatId,
-              includeCurrentUser: true,
-              listenChangesForCurrentUser: true,
-            ).switchMap(
-              (participants) => _getChatRoomFromParticipantsStream(
-                userId: userId,
-                participants: participants,
-                chatRoom: chatRoom.copyWith(
-                  lastMessage: lastMessage,
-                ),
-                fetchUnreadMessageCount: includeUnreadMessagesCount,
-              ),
-            );
-          },
-        );
+              participants: participants,
+              chatRoom: chatRoom.copyWith(lastMessage: lastMessage),
+              fetchUnreadMessageCount: includeUnreadMessagesCount,
+            ),
+          );
+        });
   }
 
   Stream<ChatRoom?> _chatRoomStream({
@@ -936,28 +923,27 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
         .doc(chatRoomId)
         .snapshots()
         .distinct((previous, next) => previous == next)
-        .switchMap(
-      (snapshot) {
-        final chatRoom = snapshot.data();
-        return fetchLastMessage
-            ? _getLastMessageStream(chatRoomId: chatRoomId, userId: userId).map(
-                (message) => chatRoom?.copyWith(lastMessage: message),
-              )
-            : Stream.value(chatRoom);
-      },
-    );
+        .switchMap((snapshot) {
+          final chatRoom = snapshot.data();
+          return fetchLastMessage
+              ? _getLastMessageStream(
+                  chatRoomId: chatRoomId,
+                  userId: userId,
+                ).map((message) => chatRoom?.copyWith(lastMessage: message))
+              : Stream.value(chatRoom);
+        });
   }
 
   Stream<Message?> _getLastMessageStream({
     required String chatRoomId,
     required String userId,
   }) {
-    final updateAtMessageCollection =
-        _messageCollectionRef(chatRoomId).toMessageQuery(
-      sortBy: MessageSortBy.updateAt,
-      sortOrder: MessageSortOrder.desc,
-      limit: 1,
-    );
+    final updateAtMessageCollection = _messageCollectionRef(chatRoomId)
+        .toMessageQuery(
+          sortBy: MessageSortBy.updateAt,
+          sortOrder: MessageSortOrder.desc,
+          limit: 1,
+        );
 
     return updateAtMessageCollection
         .snapshots()
@@ -965,26 +951,25 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
           (prev, next) =>
               prev.docs.firstOrNull?.data() == next.docs.firstOrNull?.data(),
         )
-        .switchMap(
-      (snapshot) {
-        final message = snapshot.docs.firstOrNull?.data();
-        if (message == null) return Stream.value(null);
-        final reactedByUserId = message.update?[_reaction]?.toString() ??
-            ChatViewConnectConstants.emptyString;
-        final showReactionMessage =
-            message.sentBy == userId || reactedByUserId == userId;
-        return showReactionMessage
-            ? Stream.value(message)
-            : _messageCollectionRef(chatRoomId)
-                .toMessageQuery(
-                  sortBy: MessageSortBy.createAt,
-                  sortOrder: MessageSortOrder.desc,
-                  limit: 1,
-                )
-                .snapshots()
-                .map((snapshot) => snapshot.docs.firstOrNull?.data());
-      },
-    );
+        .switchMap((snapshot) {
+          final message = snapshot.docs.firstOrNull?.data();
+          if (message == null) return Stream.value(null);
+          final reactedByUserId =
+              message.update?[_reaction]?.toString() ??
+              ChatViewConnectConstants.emptyString;
+          final showReactionMessage =
+              message.sentBy == userId || reactedByUserId == userId;
+          return showReactionMessage
+              ? Stream.value(message)
+              : _messageCollectionRef(chatRoomId)
+                    .toMessageQuery(
+                      sortBy: MessageSortBy.createAt,
+                      sortOrder: MessageSortOrder.desc,
+                      limit: 1,
+                    )
+                    .snapshots()
+                    .map((snapshot) => snapshot.docs.firstOrNull?.data());
+        });
   }
 
   Stream<ChatRoom> _getChatRoomFromParticipantsStream({
@@ -1012,10 +997,8 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
           )
         : Stream.value(0);
 
-    final isMessageBeforeMembership =
-        membershipTimestamp.isMessageBeforeMembership(
-      chatRoom.lastMessage?.createdAt,
-    );
+    final isMessageBeforeMembership = membershipTimestamp
+        .isMessageBeforeMembership(chatRoom.lastMessage?.createdAt);
 
     return unreadMessagesCountStream.map(
       (unreadMessagesCount) => chatRoom.copyWith(
@@ -1070,7 +1053,8 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
 
     if (chatId?.isNotEmpty ?? false) return chatId;
 
-    final newChatId = await _createChatAndAddUsers(
+    final newChatId =
+        await _createChatAndAddUsers(
           currentUserId: userId,
           participants: participants,
           membershipStatus: MembershipStatus.member,
@@ -1125,7 +1109,8 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
       throw Exception('Some of User IDs($participants) not exists');
     }
 
-    final chatId = await _createChatAndAddUsers(
+    final chatId =
+        await _createChatAndAddUsers(
           currentUserId: userId,
           participants: participants,
           membershipStatus: MembershipStatus.member,
@@ -1240,23 +1225,21 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
     final participantsLength = participants.length;
     final ids = participants.keys.toList();
 
-    final isUsersAddedInChatRoom = await Future.wait(
-      [
-        for (var i = 0; i < participantsLength; i++)
-          if (ids[i] case final userId)
-            _addUserInChat(
-              chatId: chatId,
-              participant: ChatRoomParticipant(
-                chatUser: null,
-                userId: userId,
-                membershipStatusTimestamp: null,
-                membershipStatus: membershipStatus,
-                role: participants[userId] ?? Role.admin,
-                pinStatusTimestamp: null,
-              ),
+    final isUsersAddedInChatRoom = await Future.wait([
+      for (var i = 0; i < participantsLength; i++)
+        if (ids[i] case final userId)
+          _addUserInChat(
+            chatId: chatId,
+            participant: ChatRoomParticipant(
+              chatUser: null,
+              userId: userId,
+              membershipStatusTimestamp: null,
+              membershipStatus: membershipStatus,
+              role: participants[userId] ?? Role.admin,
+              pinStatusTimestamp: null,
             ),
-      ],
-    );
+          ),
+    ]);
 
     final isAllUsersAddedInChatRoom = isUsersAddedInChatRoom.fold(
       true,
@@ -1355,8 +1338,8 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
     try {
       final chatsSnapshot =
           await ChatViewFireStoreCollections.userConversationsCollection(
-        userId: userId,
-      ).get();
+            userId: userId,
+          ).get();
 
       final docs = chatsSnapshot.docs;
       final docsLength = docs.length;
@@ -1370,7 +1353,7 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
       final code = FirestoreExceptionTypeExtension.fromCode(e.code);
       switch (code) {
         case FirestoreExceptionType.notFound ||
-              FirestoreExceptionType.permissionDenied:
+            FirestoreExceptionType.permissionDenied:
           return null;
         case FirestoreExceptionType.unknown:
           rethrow;
@@ -1394,8 +1377,8 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
 
       final userCollection =
           ChatViewFireStoreCollections.chatParticipantsCollection(
-        chatRoomCollectionPath,
-      );
+            chatRoomCollectionPath,
+          );
 
       final usersSnapshot = await userCollection.get();
       final usersSnapshotDocs = usersSnapshot.docs;
@@ -1473,8 +1456,8 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
     try {
       final userChatRoomCollection =
           ChatViewFireStoreCollections.chatParticipantsCollection(
-        _chatRoomCollectionPath(chatId),
-      );
+            _chatRoomCollectionPath(chatId),
+          );
 
       final userChatRoomData = await userChatRoomCollection.doc(userId).get();
 
@@ -1499,8 +1482,8 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
           _membershipStatusTimestamp: membershipStatusTime == null
               ? null
               : membershipStatusTime.isNow
-                  ? FieldValue.serverTimestamp()
-                  : Timestamp.fromDate(membershipStatusTime),
+              ? FieldValue.serverTimestamp()
+              : Timestamp.fromDate(membershipStatusTime),
         },
         ifDataNotFound: () => ChatRoomParticipant(
           role: role,
@@ -1558,8 +1541,8 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
     try {
       final userChatRoomCollection =
           ChatViewFireStoreCollections.chatParticipantsCollection(
-        _chatRoomCollectionPath(chatId),
-      );
+            _chatRoomCollectionPath(chatId),
+          );
 
       ChatRoomParticipant? currentParticipant;
 
@@ -1589,8 +1572,9 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
           return result;
         }
       } else {
-        final userChatRoomData =
-            await userChatRoomCollection.doc(removeUserId).get();
+        final userChatRoomData = await userChatRoomCollection
+            .doc(removeUserId)
+            .get();
         currentParticipant = userChatRoomData.data();
       }
 
@@ -1636,25 +1620,22 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
     return ChatViewFireStoreCollections.chatCollection()
         .doc(chatId)
         .snapshots()
-        .distinct(
-      (previous, next) {
-        final previousData = previous.data();
-        final nextData = next.data();
-        return previousData?.groupName == nextData?.groupName &&
-            previousData?.groupPhotoUrl == nextData?.groupPhotoUrl;
-      },
-    ).map(
-      (chatRoomSnapshot) {
-        final chatRoom = chatRoomSnapshot.data();
-        if (chatRoom == null || !chatRoom.chatRoomType.isGroup) {
-          throw Exception('No Group Chat Found');
-        }
-        return ChatRoomDisplayMetadata(
-          chatName: chatRoom.groupName ?? 'Unknown Group',
-          chatProfilePhoto: chatRoom.groupPhotoUrl,
-        );
-      },
-    );
+        .distinct((previous, next) {
+          final previousData = previous.data();
+          final nextData = next.data();
+          return previousData?.groupName == nextData?.groupName &&
+              previousData?.groupPhotoUrl == nextData?.groupPhotoUrl;
+        })
+        .map((chatRoomSnapshot) {
+          final chatRoom = chatRoomSnapshot.data();
+          if (chatRoom == null || !chatRoom.chatRoomType.isGroup) {
+            throw Exception('No Group Chat Found');
+          }
+          return ChatRoomDisplayMetadata(
+            chatName: chatRoom.groupName ?? 'Unknown Group',
+            chatProfilePhoto: chatRoom.groupPhotoUrl,
+          );
+        });
   }
 
   @override
@@ -1666,8 +1647,8 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
     try {
       final chatRoomUserData =
           await ChatViewFireStoreCollections.chatParticipantsCollection(
-        _chatRoomCollectionPath(chatId),
-      ).doc(userId).get();
+            _chatRoomCollectionPath(chatId),
+          ).doc(userId).get();
 
       final chatRoomUser = chatRoomUserData.data();
 
@@ -1705,8 +1686,8 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
         ),
       ChatRoomType.group => getGroupChatDisplayMetadataStream(chatId),
       _ => Stream.value(
-          const ChatRoomDisplayMetadata(chatName: 'Unknown User'),
-        ),
+        const ChatRoomDisplayMetadata(chatName: 'Unknown User'),
+      ),
     };
   }
 
@@ -1761,13 +1742,12 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
         surroundingMessagesCount - firstSideMessageCount;
 
     try {
-      final messageCollectionRef = _messageCollectionRef(chatId).toMessageQuery(
-        sortBy: sortBy,
-        sortOrder: sortOrder,
-      );
+      final messageCollectionRef = _messageCollectionRef(chatId)
+          .toMessageQuery(sortBy: sortBy, sortOrder: sortOrder);
 
-      final currentMessageResult =
-          await _messageCollectionRef(chatId).doc(messageId).get();
+      final currentMessageResult = await _messageCollectionRef(chatId)
+          .doc(messageId)
+          .get();
 
       final currentMessage = currentMessageResult.data();
       if (currentMessage == null) return List<Message>.empty();
@@ -1847,8 +1827,9 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
         sortOrder: MessageSortOrder.asc,
       );
 
-      final currentMessageResult =
-          await _messageCollectionRef(chatId).doc(messageId).get();
+      final currentMessageResult = await _messageCollectionRef(chatId)
+          .doc(messageId)
+          .get();
 
       final currentMessage = currentMessageResult.data();
       if (currentMessage == null) List<Message>.empty();
@@ -1889,8 +1870,9 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
         sortOrder: MessageSortOrder.asc,
       );
 
-      final currentMessageResult =
-          await _messageCollectionRef(chatId).doc(messageId).get();
+      final currentMessageResult = await _messageCollectionRef(chatId)
+          .doc(messageId)
+          .get();
 
       final currentMessage = currentMessageResult.data();
       if (currentMessage == null) List<Message>.empty();

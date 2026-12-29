@@ -32,12 +32,12 @@ class FirestoreChatCollectionNameConfig {
     this.messages = ChatViewFireStorePath.messages,
     this.userChats = ChatViewFireStorePath.userChats,
   }) : assert(
-          users.isValidFirestoreCollectionName &&
-              chats.isValidFirestoreCollectionName &&
-              messages.isValidFirestoreCollectionName &&
-              userChats.isValidFirestoreCollectionName,
-          'a collectionPath path must be a non-empty string or a must not contain "//" or "/"',
-        );
+         users.isValidFirestoreCollectionName &&
+             chats.isValidFirestoreCollectionName &&
+             messages.isValidFirestoreCollectionName &&
+             userChats.isValidFirestoreCollectionName,
+         'a collectionPath path must be a non-empty string or a must not contain "//" or "/"',
+       );
 
   /// Collection name for storing messages.
   final String messages;

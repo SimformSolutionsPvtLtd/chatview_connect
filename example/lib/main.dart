@@ -40,8 +40,6 @@ Future<void> main() async {
   //
   // It should be called after confirming a valid user is logged in
   // For example, on Firebase through `FirebaseAuth.instance.authStateChanges()`
-  ChatViewConnect.instance.setCurrentUserId(
-    'EWEsGWI7LXXBWHkCZVMh11XMOKz2',
-  );
+  ChatViewConnect.instance.setCurrentUserId('EWEsGWI7LXXBWHkCZVMh11XMOKz2');
   runApp(const ChatViewConnectExampleApp());
 }

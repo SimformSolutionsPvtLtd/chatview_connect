@@ -10,8 +10,7 @@ import 'typedefs.dart';
 extension StringExtension on String {
   /// To get image's directory path from the Firebase's Download URL
   String? get firebaseStorageDocumentPath {
-    return split('o/')
-        .lastOrNull
+    return split('o/').lastOrNull
         ?.split('?')
         .firstOrNull
         ?.replaceAll('%2F', '/');
@@ -256,10 +255,7 @@ extension ListOfChatUserDmExtension on List<ChatUser> {
       groupNameBuffer.write(i == lastLength ? userName : '$userName, ');
       participants[user.id] = Role.admin;
     }
-    return (
-      groupName: groupNameBuffer.toString(),
-      participants: participants,
-    );
+    return (groupName: groupNameBuffer.toString(), participants: participants);
   }
 }
 
@@ -271,8 +267,13 @@ extension DateTimeExtension on DateTime {
   bool get isNow {
     final providedDateTime = DateTime(year, month, day, hour, minute);
     final now = DateTime.now();
-    final nowDateTime =
-        DateTime(now.year, now.month, now.day, now.hour, now.minute);
+    final nowDateTime = DateTime(
+      now.year,
+      now.month,
+      now.day,
+      now.hour,
+      now.minute,
+    );
     return providedDateTime.compareTo(nowDateTime) == 0;
   }
 }

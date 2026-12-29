@@ -73,10 +73,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
         header: _buildHeader(),
         footer: _buildFooter(),
         appbar: CupertinoSliverNavigationBar(
-          largeTitle: Text(
-            'Chats',
-            style: TextStyle(color: _theme.textColor),
-          ),
+          largeTitle: Text('Chats', style: TextStyle(color: _theme.textColor)),
           border: const Border.fromBorderSide(BorderSide.none),
           backgroundColor: _theme.backgroundColor,
           leading: PopupMenuButton(
@@ -155,12 +152,8 @@ class _ChatListScreenState extends State<ChatListScreen> {
             ],
           ),
         ),
-        separatorBuilder: (_, __) => Divider(
-          height: 1,
-          indent: 80,
-          endIndent: 0,
-          color: _theme.divider,
-        ),
+        separatorBuilder: (_, __) =>
+            Divider(height: 1, indent: 80, endIndent: 0, color: _theme.divider),
         menuConfig: ChatMenuConfig(
           highlightColor: AppColors.menuHighlight,
           deleteCallback: (chat) => _chatListController.deleteChat(chat.id),
@@ -171,14 +164,9 @@ class _ChatListScreenState extends State<ChatListScreen> {
           lastMessageIconColor: _theme.iconColor,
           onTap: (chat) => Navigator.push(
             context,
-            MaterialPageRoute(
-              builder: (_) => ChatDetailScreen(chat: chat),
-            ),
+            MaterialPageRoute(builder: (_) => ChatDetailScreen(chat: chat)),
           ),
-          padding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 10,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           showUserActiveStatusIndicator: false,
           userAvatarConfig: const UserAvatarConfig(
             radius: 28,
@@ -189,29 +177,29 @@ class _ChatListScreenState extends State<ChatListScreen> {
                 message.sentBy == ChatViewConnect.instance.currentUserId,
             statusBuilder: (status) => switch (status) {
               MessageStatus.read => SvgPicture.asset(
-                  AppIcons.checkMark,
-                  width: 19,
-                  height: 19,
-                ),
+                AppIcons.checkMark,
+                width: 19,
+                height: 19,
+              ),
               MessageStatus.delivered => SvgPicture.asset(
-                  AppIcons.checkMark,
-                  width: 19,
-                  height: 19,
-                  colorFilter: const ColorFilter.mode(
-                    AppColors.uiTwoGrey,
-                    BlendMode.srcIn,
-                  ),
+                AppIcons.checkMark,
+                width: 19,
+                height: 19,
+                colorFilter: const ColorFilter.mode(
+                  AppColors.uiTwoGrey,
+                  BlendMode.srcIn,
                 ),
+              ),
               MessageStatus.pending => const Icon(
-                  Icons.schedule,
-                  size: 19,
-                  color: AppColors.uiTwoGrey,
-                ),
+                Icons.schedule,
+                size: 19,
+                color: AppColors.uiTwoGrey,
+              ),
               MessageStatus.undelivered => const Icon(
-                  Icons.error_rounded,
-                  size: 19,
-                  color: Colors.red,
-                ),
+                Icons.error_rounded,
+                size: 19,
+                color: Colors.red,
+              ),
             },
           ),
           pinIconConfig: PinIconConfig(
@@ -226,10 +214,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
             ),
           ),
           timeConfig: const LastMessageTimeConfig(
-            textStyle: TextStyle(
-              color: Color(0xff767779),
-              fontSize: 14,
-            ),
+            textStyle: TextStyle(color: Color(0xff767779), fontSize: 14),
           ),
           unreadCountConfig: UnreadCountConfig(
             backgroundColor: AppColors.uiTwoGreen,
@@ -255,11 +240,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
             fontWeight: FontWeight.w400,
           ),
           textFieldBackgroundColor: _theme.searchBg,
-          prefixIcon: Icon(
-            Icons.search,
-            color: _theme.searchText,
-            size: 24,
-          ),
+          prefixIcon: Icon(Icons.search, color: _theme.searchText, size: 24),
           borderRadius: const BorderRadius.all(Radius.circular(10)),
           contentPadding: const EdgeInsets.symmetric(
             vertical: 0,
@@ -267,26 +248,24 @@ class _ChatListScreenState extends State<ChatListScreen> {
           ),
           padding: const EdgeInsets.symmetric(horizontal: 16),
           textStyle: TextStyle(color: _theme.textColor),
-          clearIcon: Icon(
-            Icons.clear,
-            color: _theme.iconColor,
-            size: 24,
-          ),
+          clearIcon: Icon(Icons.clear, color: _theme.iconColor, size: 24),
           onSearch: (value) async {
             if (value.isEmpty) {
               return null;
             }
 
-            List<ChatListItem> chats =
-                _chatListController.chatListMap.values.toList();
+            List<ChatListItem> chats = _chatListController.chatListMap.values
+                .toList();
 
             if (!filter.isAll) {
               chats = filter.filterChats(chats);
             }
 
             final list = chats
-                .where((chat) =>
-                    chat.name.toLowerCase().contains(value.toLowerCase()))
+                .where(
+                  (chat) =>
+                      chat.name.toLowerCase().contains(value.toLowerCase()),
+                )
                 .toList();
             return list;
           },
@@ -360,12 +339,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
           ),
         ),
         _archiveWidget(),
-        Divider(
-          height: 1,
-          indent: 80,
-          endIndent: 0,
-          color: _theme.divider,
-        ),
+        Divider(height: 1, indent: 80, endIndent: 0, color: _theme.divider),
       ],
     );
   }
@@ -381,11 +355,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
           color: _theme.chipBg,
           borderRadius: const BorderRadius.all(Radius.circular(19)),
         ),
-        child: Icon(
-          Icons.add,
-          size: 20,
-          color: _theme.chipText,
-        ),
+        child: Icon(Icons.add, size: 20, color: _theme.chipText),
       ),
     );
   }
@@ -450,24 +420,30 @@ class _ChatListScreenState extends State<ChatListScreen> {
         BottomNavigationBarItem(
           icon: SvgPicture.asset(
             AppIcons.calls,
-            colorFilter:
-                const ColorFilter.mode(AppColors.uiTwoGrey, BlendMode.srcIn),
+            colorFilter: const ColorFilter.mode(
+              AppColors.uiTwoGrey,
+              BlendMode.srcIn,
+            ),
           ),
           label: 'Calls',
         ),
         BottomNavigationBarItem(
           icon: SvgPicture.asset(
             AppIcons.community,
-            colorFilter:
-                const ColorFilter.mode(AppColors.uiTwoGrey, BlendMode.srcIn),
+            colorFilter: const ColorFilter.mode(
+              AppColors.uiTwoGrey,
+              BlendMode.srcIn,
+            ),
           ),
           label: 'Communities',
         ),
         BottomNavigationBarItem(
           icon: SvgPicture.asset(
             AppIcons.messages,
-            colorFilter:
-                const ColorFilter.mode(AppColors.uiTwoGrey, BlendMode.srcIn),
+            colorFilter: const ColorFilter.mode(
+              AppColors.uiTwoGrey,
+              BlendMode.srcIn,
+            ),
           ),
           activeIcon: Badge(
             // TODO(): Show actual unread count
@@ -484,8 +460,10 @@ class _ChatListScreenState extends State<ChatListScreen> {
         BottomNavigationBarItem(
           icon: SvgPicture.asset(
             AppIcons.settings,
-            colorFilter:
-                const ColorFilter.mode(AppColors.uiTwoGrey, BlendMode.srcIn),
+            colorFilter: const ColorFilter.mode(
+              AppColors.uiTwoGrey,
+              BlendMode.srcIn,
+            ),
           ),
           label: 'Settings',
         ),
@@ -511,10 +489,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
               AppIcons.archived,
               width: 24,
               height: 24,
-              colorFilter: ColorFilter.mode(
-                _theme.searchText,
-                BlendMode.srcIn,
-              ),
+              colorFilter: ColorFilter.mode(_theme.searchText, BlendMode.srcIn),
             ),
             const SizedBox(width: 28.66),
             Expanded(
@@ -535,8 +510,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
   }
 
   void showSnackBar(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 }

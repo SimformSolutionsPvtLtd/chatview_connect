@@ -41,10 +41,7 @@ class UserActivityTile extends StatelessWidget {
             isLast ? userName : '$userName,',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 13,
-              color: Colors.black87,
-            ),
+            style: const TextStyle(fontSize: 13, color: Colors.black87),
           ),
           crossFadeState: userTypeStatus.isTyping
               ? CrossFadeState.showFirst

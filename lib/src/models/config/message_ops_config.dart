@@ -99,15 +99,15 @@ class MessageOpsConfig {
   Future<String?> uploadMedia(Message message) {
     return switch (message.messageType) {
       MessageType.image when syncImageWithStorage => onUploadMedia(
-          message,
-          uploadPath: uploadPath,
-          fileName: imageName,
-        ),
+        message,
+        uploadPath: uploadPath,
+        fileName: imageName,
+      ),
       MessageType.voice when syncVoiceWithStorage => onUploadMedia(
-          message,
-          uploadPath: uploadPath,
-          fileName: voiceName,
-        ),
+        message,
+        uploadPath: uploadPath,
+        fileName: voiceName,
+      ),
       _ => Future.value(),
     };
   }

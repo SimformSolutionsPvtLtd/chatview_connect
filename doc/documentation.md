@@ -615,7 +615,7 @@ A Flutter app demonstrating the use of `chatview_connect` — a wrapper around t
 
 ### Prerequisites
 
-1. [Flutter SDK](https://docs.flutter.dev/release/archive#stable-channel) (version 3.22.0 or higher)
+1. [Flutter SDK](https://docs.flutter.dev/release/archive#stable-channel) (version 3.47.0 or higher)
 2. [Firebase project](https://console.firebase.google.com/)
 
 ### Firebase Setup

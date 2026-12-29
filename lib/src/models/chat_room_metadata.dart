@@ -93,13 +93,13 @@ final class ChatRoomMetadata {
   ChatRoomDisplayMetadata get metadata {
     final (chatName, chatProfile) = switch (chatRoomType) {
       ChatRoomType.oneToOne => (
-          otherUsers.firstOrNull?.name ?? 'Unknown User',
-          otherUsers.firstOrNull?.profilePhoto,
-        ),
+        otherUsers.firstOrNull?.name ?? 'Unknown User',
+        otherUsers.firstOrNull?.profilePhoto,
+      ),
       ChatRoomType.group => (
-          groupName ?? otherUsers.toJoinString(', ') ?? 'Unknown Group',
-          groupPhotoUrl,
-        ),
+        groupName ?? otherUsers.toJoinString(', ') ?? 'Unknown Group',
+        groupPhotoUrl,
+      ),
     };
     return ChatRoomDisplayMetadata(
       chatName: chatName,

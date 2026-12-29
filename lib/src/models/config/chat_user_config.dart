@@ -14,11 +14,7 @@ final class ChatUserConfig implements ChatUserConfigBase {
   ///
   /// If a data source uses different keys (e.g., `username` instead of `name`),
   /// those keys can be specified here to ensure correct JSON parsing.
-  const ChatUserConfig({
-    this.idKey,
-    this.nameKey,
-    this.profilePhotoKey,
-  });
+  const ChatUserConfig({this.idKey, this.nameKey, this.profilePhotoKey});
 
   /// The JSON key used for uniquely identifying a user. Default: `"id"`.
   @override

@@ -17,8 +17,9 @@ class ChatUserAvatar extends StatelessWidget {
       children: [
         CircleAvatar(
           backgroundColor: Colors.transparent,
-          backgroundImage:
-              profileURL == null ? null : NetworkImage(profileURL!),
+          backgroundImage: profileURL == null
+              ? null
+              : NetworkImage(profileURL!),
         ),
         if (status?.isOnline ?? false)
           const Positioned(

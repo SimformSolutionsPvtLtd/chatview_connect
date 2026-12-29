@@ -52,9 +52,9 @@ extension type const CloudServices._(CloudServicesRecord record) {
   factory CloudServices.fromType(ChatViewCloudService type) {
     return switch (type) {
       ChatViewCloudService.firebase => CloudServices(
-          database: ChatViewFireStoreDatabase(),
-          storage: ChatViewFirebaseStorage(),
-        ),
+        database: ChatViewFireStoreDatabase(),
+        storage: ChatViewFirebaseStorage(),
+      ),
     };
   }
 
@@ -138,7 +138,7 @@ enum DocumentType {
 
   /// Indicates a document within the query was removed (either deleted or no
   /// longer matches the query.
-  removed;
+  removed,
 }
 
 /// Extension on [DocumentChangeType] to provide a utility method for
@@ -297,7 +297,7 @@ enum FirestoreExceptionType {
   /// Represents a **permission denied** error,
   /// typically when a write operation is attempted but fails
   /// due to Firestore security rules restrictions.
-  permissionDenied;
+  permissionDenied,
 }
 
 /// Provides an extension for converting Firestore error codes

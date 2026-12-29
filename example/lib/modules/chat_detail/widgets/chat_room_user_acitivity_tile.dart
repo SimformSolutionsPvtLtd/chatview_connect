@@ -16,7 +16,7 @@ class ChatRoomUserActivityTile extends StatelessWidget {
   final ChatManager chatController;
   final ChatRoomType chatRoomType;
   final ValueListenable<Map<String, ChatRoomParticipant>>
-      usersActivitiesNotifier;
+  usersActivitiesNotifier;
 
   @override
   Widget build(BuildContext context) {
@@ -27,34 +27,31 @@ class ChatRoomUserActivityTile extends StatelessWidget {
         final otherUsersLength = otherUsers.length;
         final otherUsersLastIndex = otherUsersLength - 1;
         return Row(
-          children: List.generate(
-            otherUsersLength,
-            (index) {
-              final user = otherUsers[index];
-              final userActivity = usersActivity[user.id];
-              final typeStatus =
-                  userActivity?.typingStatus ?? TypeWriterStatus.typed;
-              final status =
-                  userActivity?.userActiveStatus ?? UserActiveStatus.offline;
-              return switch (chatRoomType) {
-                ChatRoomType.oneToOne when status.isOnline =>
-                  const UserActivityTile(
-                    userName: 'Online',
-                    userStatus: UserActiveStatus.online,
-                  ),
-                ChatRoomType.group => Padding(
-                    padding: const EdgeInsets.only(right: 4),
-                    child: UserActivityTile(
-                      userStatus: status,
-                      userName: user.name,
-                      userTypeStatus: typeStatus,
-                      isLast: index == otherUsersLastIndex,
-                    ),
-                  ),
-                _ => const SizedBox.shrink(),
-              };
-            },
-          ),
+          children: List.generate(otherUsersLength, (index) {
+            final user = otherUsers[index];
+            final userActivity = usersActivity[user.id];
+            final typeStatus =
+                userActivity?.typingStatus ?? TypeWriterStatus.typed;
+            final status =
+                userActivity?.userActiveStatus ?? UserActiveStatus.offline;
+            return switch (chatRoomType) {
+              ChatRoomType.oneToOne when status.isOnline =>
+                const UserActivityTile(
+                  userName: 'Online',
+                  userStatus: UserActiveStatus.online,
+                ),
+              ChatRoomType.group => Padding(
+                padding: const EdgeInsets.only(right: 4),
+                child: UserActivityTile(
+                  userStatus: status,
+                  userName: user.name,
+                  userTypeStatus: typeStatus,
+                  isLast: index == otherUsersLastIndex,
+                ),
+              ),
+              _ => const SizedBox.shrink(),
+            };
+          }),
         );
       },
     );

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../models/chat_list_theme.dart';
 import '../../../values/enums.dart';

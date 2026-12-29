@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'modules/chat_list/chat_list_screen.dart';
 import 'values/app_colors.dart';

@@ -52,6 +52,7 @@ The `chats` collection contains chat room details.
        ├── voice_message_duration: string (optional)
        ├── update: map (optional)
        ├── update_at: Timestamp (optional)
+       ├── edited_at: Timestamp (optional, set when the message text is edited)
 
 📂 users (Subcollection under chats)
    ├── 📄 {userId} (Document)

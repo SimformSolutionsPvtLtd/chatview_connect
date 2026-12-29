@@ -339,6 +339,35 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
   }
 
   @override
+  Future<void> editMessage({
+    required int retry,
+    required String chatId,
+    required String messageId,
+    required String text,
+    required DateTime editedAt,
+  }) async {
+    try {
+      await _messageCollectionRef(chatId)
+          .doc(messageId)
+          .update(
+            ChatViewFireStoreCollections.messageEditToFirestore(
+              text: text,
+              editedAt: editedAt,
+            ),
+          );
+    } catch (_) {
+      if (retry == 0) rethrow;
+      return editMessage(
+        retry: --retry,
+        chatId: chatId,
+        messageId: messageId,
+        text: text,
+        editedAt: editedAt,
+      );
+    }
+  }
+
+  @override
   Stream<List<ChatRoomParticipant>> getChatRoomParticipantsStream({
     required String userId,
     required String chatId,

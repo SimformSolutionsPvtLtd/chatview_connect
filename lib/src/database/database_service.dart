@@ -325,6 +325,25 @@ abstract interface class DatabaseService {
     ReactionCallback? reaction,
   });
 
+  /// Saves the new text of an edited message.
+  ///
+  /// The message keeps its place in the chat and in the chat list.
+  ///
+  /// **Parameters:**
+  /// - (required): [retry] The number of times to retry the edit in case of a
+  ///   failure.
+  /// - (required): [chatId] The unique identifier of the chat room.
+  /// - (required): [messageId] The unique identifier of the edited message.
+  /// - (required): [text] The new text of the message.
+  /// - (required): [editedAt] The time of the edit.
+  Future<void> editMessage({
+    required int retry,
+    required String chatId,
+    required String messageId,
+    required String text,
+    required DateTime editedAt,
+  });
+
   /// Updates the chat room user with the provided typing status, or
   /// membership status.
   ///

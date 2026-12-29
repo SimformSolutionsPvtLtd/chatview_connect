@@ -110,10 +110,16 @@ service cloud.firestore {
         	return "update_at" in data || "status" in data || "update" in data;
         }
 
+        // Only the sender can edit the message text.
+        function isAllowedEdit() {
+          let changedKeys = request.resource.data.diff(resource.data).affectedKeys();
+          return !changedKeys.hasAny(["message", "edited_at", "sentBy"]) || resource.data.sentBy == request.auth.uid;
+        }
+
         allow create: if isValidMessageCollection(collection) && isSignedIn() && checkIsUserMember(request.auth.uid) && isValidMessage();
         allow read: if isValidMessageCollection(collection) && isUserInChatRoom();
         allow delete: if isValidMessageCollection(collection) && isUserInChatRoom() && checkIsUserMember(request.auth.uid);
-        allow update: if isValidMessageCollection(collection) && isUserInChatRoom() && checkIsUserMember(request.auth.uid) && isValidUpdate();
+        allow update: if isValidMessageCollection(collection) && isUserInChatRoom() && checkIsUserMember(request.auth.uid) && isValidUpdate() && isAllowedEdit();
       }
 
       match /users/{userId} {

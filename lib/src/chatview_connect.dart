@@ -108,8 +108,8 @@ final class ChatViewConnect {
   /// for user chats, chat collections, and optionally, user collections.
   FirestoreChatDatabasePathConfig? get getFirestoreChatDatabasePathConfig =>
       _cloudConfig is FirebaseCloudConfig
-          ? _cloudConfig.databasePathConfig
-          : null;
+      ? _cloudConfig.databasePathConfig
+      : null;
 
   static final _defaultChatCollectionNameConfig =
       FirestoreChatCollectionNameConfig();
@@ -159,15 +159,12 @@ final class ChatViewConnect {
     bool includeEmptyChats = true,
     bool includeUnreadMessagesCount = true,
   }) {
-    assert(
-      _service != null,
-      '''
+    assert(_service != null, '''
       ChatViewConnect must be initialized. 
       Example: initialize ChatViewConnect for firebase backend
       ///```dart
       /// ChatViewConnect.initialize(ChatViewCloudService.firebase);
-      /// ```''',
-    );
+      /// ```''');
     return ChatListManager.fromService(
       service: _service!,
       scrollController: scrollController,
@@ -430,15 +427,12 @@ final class ChatViewConnect {
   /// ChatViewConnect.initialize(ChatViewCloudService.firebase);
   /// ```
   static ChatViewConnect get instance {
-    assert(
-      _instance != null,
-      '''
+    assert(_instance != null, '''
       ChatViewConnect must be initialized. 
       Example: initialize ChatViewConnect for firebase backend
       ///```dart
       /// ChatViewConnect.initialize(ChatViewCloudService.firebase);
-      /// ```''',
-    );
+      /// ```''');
     return _instance!;
   }
 

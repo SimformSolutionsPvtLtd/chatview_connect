@@ -43,7 +43,8 @@ class ChatRoomDisplayMetadata {
   final String? chatProfilePhoto;
 
   @override
-  String toString() => '''
+  String toString() =>
+      '''
   ChatRoomDisplayMetadata(
     'chatName': $chatName,
     'chatProfilePhoto': $chatProfilePhoto,

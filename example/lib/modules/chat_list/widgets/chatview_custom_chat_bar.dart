@@ -58,8 +58,8 @@ class _ChatViewCustomChatBarState extends State<ChatViewCustomChatBar> {
         : null;
     String replyTo =
         _replyMessage.replyTo == widget.chatController.currentUser.id
-            ? PackageStrings.currentLocale.you
-            : repliedUser?.name ?? '';
+        ? PackageStrings.currentLocale.you
+        : repliedUser?.name ?? '';
     return Container(
       color: AppColors.background,
       child: SafeArea(
@@ -108,9 +108,8 @@ class _ChatViewCustomChatBarState extends State<ChatViewCustomChatBar> {
                     SizedBox.square(
                       dimension: 32,
                       child: IconButton(
-                        onPressed: () => ChatView.closeReplyMessageView(
-                          context,
-                        ),
+                        onPressed: () =>
+                            ChatView.closeReplyMessageView(context),
                         padding: EdgeInsets.zero,
                         icon: SvgPicture.asset(AppIcons.closeCircular),
                       ),
@@ -154,20 +153,25 @@ class _ChatViewCustomChatBarState extends State<ChatViewCustomChatBar> {
                                   size: const Size(double.maxFinite, 50),
                                   recorderController: controller!,
                                   margin: voiceRecordingConfig.margin,
-                                  padding: voiceRecordingConfig.padding ??
+                                  padding:
+                                      voiceRecordingConfig.padding ??
                                       const EdgeInsets.symmetric(horizontal: 5),
-                                  decoration: voiceRecordingConfig.decoration ??
+                                  decoration:
+                                      voiceRecordingConfig.decoration ??
                                       BoxDecoration(
                                         color: voiceRecordingConfig
                                             .backgroundColor,
                                         borderRadius: BorderRadius.circular(12),
                                       ),
-                                  waveStyle: voiceRecordingConfig.waveStyle ??
+                                  waveStyle:
+                                      voiceRecordingConfig.waveStyle ??
                                       WaveStyle(
                                         extendWaveform: true,
                                         showMiddleLine: false,
-                                        waveColor: voiceRecordingConfig
-                                                .waveStyle?.waveColor ??
+                                        waveColor:
+                                            voiceRecordingConfig
+                                                .waveStyle
+                                                ?.waveColor ??
                                             Colors.black,
                                       ),
                                 ),
@@ -183,12 +187,12 @@ class _ChatViewCustomChatBarState extends State<ChatViewCustomChatBar> {
                                     debouncer.run(
                                       onComplete: () =>
                                           widget.chatController.onMessageTyping(
-                                        TypeWriterStatus.typed,
-                                      ),
+                                            TypeWriterStatus.typed,
+                                          ),
                                       onInterrupt: () =>
                                           widget.chatController.onMessageTyping(
-                                        TypeWriterStatus.typing,
-                                      ),
+                                            TypeWriterStatus.typing,
+                                          ),
                                     );
                                   },
                                   style: const TextStyle(
@@ -199,8 +203,12 @@ class _ChatViewCustomChatBarState extends State<ChatViewCustomChatBar> {
                                   decoration: const InputDecoration(
                                     isDense: true,
                                     border: InputBorder.none,
-                                    contentPadding:
-                                        EdgeInsets.fromLTRB(10, 4, 16, 4),
+                                    contentPadding: EdgeInsets.fromLTRB(
+                                      10,
+                                      4,
+                                      16,
+                                      4,
+                                    ),
                                     hintStyle: TextStyle(
                                       color: Color(0xFF999999),
                                       fontSize: 16,
@@ -237,86 +245,87 @@ class _ChatViewCustomChatBarState extends State<ChatViewCustomChatBar> {
                       curve: Curves.easeInOut,
                       duration: const Duration(milliseconds: 400),
                       child: ValueListenableBuilder(
-                          valueListenable: _hasTextNotifier,
-                          builder: (_, hasText, __) {
-                            if (isRecordingValue) {
-                              return Row(
-                                children: [
-                                  SizedBox.square(
-                                    dimension: 32,
-                                    child: IconButton(
-                                      onPressed: _cancelRecording,
-                                      padding: EdgeInsets.zero,
-                                      icon: const Icon(
-                                          Icons.stop_circle_outlined),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 7),
-                                  SizedBox.square(
-                                    dimension: 32,
-                                    child: IconButton(
-                                      onPressed: _recordOrStop,
-                                      padding: EdgeInsets.zero,
-                                      style: IconButton.styleFrom(
-                                        backgroundColor: AppColors.uiTwoGreen,
-                                      ),
-                                      icon: SvgPicture.asset(AppIcons.send),
-                                    ),
-                                  ),
-                                ],
-                              );
-                            }
+                        valueListenable: _hasTextNotifier,
+                        builder: (_, hasText, __) {
+                          if (isRecordingValue) {
                             return Row(
-                              children: hasText
-                                  ? [
-                                      SizedBox.square(
-                                        dimension: 32,
-                                        child: IconButton(
-                                          onPressed: _sendMessage,
-                                          padding: EdgeInsets.zero,
-                                          style: IconButton.styleFrom(
-                                            backgroundColor:
-                                                AppColors.uiTwoGreen,
-                                          ),
-                                          icon: SvgPicture.asset(AppIcons.send),
-                                        ),
-                                      ),
-                                    ]
-                                  : [
-                                      SizedBox.square(
-                                        dimension: 32,
-                                        child: CameraActionButton(
-                                          icon: SvgPicture.asset(
-                                            AppIcons.cameraOutline,
-                                          ),
-                                          style: IconButton.styleFrom(
-                                            padding: EdgeInsets.zero,
-                                          ),
-                                          onPressed: (path, _) {
-                                            if (path?.isEmpty ?? true) return;
-                                            ChatView.closeReplyMessageView(
-                                              context,
-                                            );
-                                            widget.onSendTap?.call(
-                                              path!,
-                                              _replyMessage,
-                                              MessageType.image,
-                                            );
-                                          },
-                                        ),
-                                      ),
-                                      const SizedBox(width: 7),
-                                      SizedBox.square(
-                                        dimension: 32,
-                                        child: IconButton(
-                                          onPressed: _recordOrStop,
-                                          padding: EdgeInsets.zero,
-                                          icon: SvgPicture.asset(AppIcons.mic),
-                                        ),
-                                      ),
-                                    ],
+                              children: [
+                                SizedBox.square(
+                                  dimension: 32,
+                                  child: IconButton(
+                                    onPressed: _cancelRecording,
+                                    padding: EdgeInsets.zero,
+                                    icon: const Icon(
+                                      Icons.stop_circle_outlined,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 7),
+                                SizedBox.square(
+                                  dimension: 32,
+                                  child: IconButton(
+                                    onPressed: _recordOrStop,
+                                    padding: EdgeInsets.zero,
+                                    style: IconButton.styleFrom(
+                                      backgroundColor: AppColors.uiTwoGreen,
+                                    ),
+                                    icon: SvgPicture.asset(AppIcons.send),
+                                  ),
+                                ),
+                              ],
                             );
-                          }),
+                          }
+                          return Row(
+                            children: hasText
+                                ? [
+                                    SizedBox.square(
+                                      dimension: 32,
+                                      child: IconButton(
+                                        onPressed: _sendMessage,
+                                        padding: EdgeInsets.zero,
+                                        style: IconButton.styleFrom(
+                                          backgroundColor: AppColors.uiTwoGreen,
+                                        ),
+                                        icon: SvgPicture.asset(AppIcons.send),
+                                      ),
+                                    ),
+                                  ]
+                                : [
+                                    SizedBox.square(
+                                      dimension: 32,
+                                      child: CameraActionButton(
+                                        icon: SvgPicture.asset(
+                                          AppIcons.cameraOutline,
+                                        ),
+                                        style: IconButton.styleFrom(
+                                          padding: EdgeInsets.zero,
+                                        ),
+                                        onPressed: (path, _) {
+                                          if (path?.isEmpty ?? true) return;
+                                          ChatView.closeReplyMessageView(
+                                            context,
+                                          );
+                                          widget.onSendTap?.call(
+                                            path!,
+                                            _replyMessage,
+                                            MessageType.image,
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                    const SizedBox(width: 7),
+                                    SizedBox.square(
+                                      dimension: 32,
+                                      child: IconButton(
+                                        onPressed: _recordOrStop,
+                                        padding: EdgeInsets.zero,
+                                        icon: SvgPicture.asset(AppIcons.mic),
+                                      ),
+                                    ),
+                                  ],
+                          );
+                        },
+                      ),
                     ),
                   ],
                 ),
@@ -361,11 +370,7 @@ class _ChatViewCustomChatBarState extends State<ChatViewCustomChatBar> {
     final text = _textController.text.trim();
     if (text.isNotEmpty) {
       ChatView.closeReplyMessageView(context);
-      widget.onSendTap?.call(
-        text,
-        _replyMessage,
-        MessageType.text,
-      );
+      widget.onSendTap?.call(text, _replyMessage, MessageType.text);
       _textController.clear();
       _hasTextNotifier.value = false;
     }
@@ -391,11 +396,7 @@ class _ChatViewCustomChatBarState extends State<ChatViewCustomChatBar> {
       isRecording.value = false;
       if (path?.isEmpty ?? true) return;
       if (mounted) ChatView.closeReplyMessageView(context);
-      widget.onSendTap?.call(
-        path!,
-        _replyMessage,
-        MessageType.voice,
-      );
+      widget.onSendTap?.call(path!, _replyMessage, MessageType.voice);
     }
   }
 }

@@ -28,8 +28,9 @@ class ReplyMessageTile extends StatelessWidget {
     }
     final replyBySender = reply.replyBy == chatController.currentUser.id;
     final messagedUser = chatController.getUserFromId(reply.replyBy);
-    final replyBy =
-        replyBySender ? PackageStrings.currentLocale.you : messagedUser.name;
+    final replyBy = replyBySender
+        ? PackageStrings.currentLocale.you
+        : messagedUser.name;
     return Container(
       constraints: BoxConstraints(
         maxWidth: MediaQuery.of(context).size.width * 0.75,
@@ -66,37 +67,30 @@ class ReplyMessageTile extends StatelessWidget {
             const SizedBox(height: 2),
             switch (reply.messageType) {
               MessageType.voice => Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.mic),
-                    const SizedBox(width: 4),
-                    if (reply.voiceMessageDuration != null)
-                      Text(
-                        reply.voiceMessageDuration!.toHHMMSS(),
-                        style: textStyle,
-                      ),
-                  ],
-                ),
-              MessageType.image => Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.photo,
-                      size: 20,
-                      color: Colors.grey.shade700,
-                    ),
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.mic),
+                  const SizedBox(width: 4),
+                  if (reply.voiceMessageDuration != null)
                     Text(
-                      PackageStrings.currentLocale.photo,
+                      reply.voiceMessageDuration!.toHHMMSS(),
                       style: textStyle,
                     ),
-                  ],
-                ),
+                ],
+              ),
+              MessageType.image => Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.photo, size: 20, color: Colors.grey.shade700),
+                  Text(PackageStrings.currentLocale.photo, style: textStyle),
+                ],
+              ),
               MessageType.custom || MessageType.text => Text(
-                  reply.message,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textStyle,
-                ),
+                reply.message,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: textStyle,
+              ),
             },
           ],
         ),

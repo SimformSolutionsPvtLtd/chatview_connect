@@ -29,10 +29,7 @@ class CategoryChip extends StatelessWidget {
       pressElevation: 0,
       selected: isSelected,
       showCheckmark: false,
-      padding: const EdgeInsets.symmetric(
-        horizontal: 6,
-        vertical: 10,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
       shape: const StadiumBorder(),
       labelStyle: TextStyle(
         color: isSelected ? theme.selectedChip : theme.chipText,
@@ -41,9 +38,7 @@ class CategoryChip extends StatelessWidget {
       ),
       backgroundColor: theme.chipBg,
       selectedColor: theme.selectedChipBg,
-      label: Text(
-        count > 0 ? '$title ($counts)' : title,
-      ),
+      label: Text(count > 0 ? '$title ($counts)' : title),
       onSelected: (_) => onSelected?.call(),
       side: BorderSide.none,
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,

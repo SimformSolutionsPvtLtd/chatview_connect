@@ -63,7 +63,7 @@ class ChatRoom {
     return ChatRoom(
       chatRoomType:
           ChatRoomTypeExtension.tryParse(json['chat_room_type'].toString()) ??
-              ChatRoomType.oneToOne,
+          ChatRoomType.oneToOne,
       unreadMessagesCount:
           num.tryParse(json['unread_messages_count'].toString())?.toInt() ?? 0,
       chatId: json['chat_id']?.toString() ?? '',
@@ -230,10 +230,12 @@ class ChatRoom {
       chatId: chatId ?? this.chatId,
       chatRoomType: chatRoomType ?? this.chatRoomType,
       groupName: forceNullValue ? groupName : groupName ?? this.groupName,
-      groupPhotoUrl:
-          forceNullValue ? groupPhotoUrl : groupPhotoUrl ?? this.groupPhotoUrl,
-      lastMessage:
-          forceNullValue ? lastMessage : lastMessage ?? this.lastMessage,
+      groupPhotoUrl: forceNullValue
+          ? groupPhotoUrl
+          : groupPhotoUrl ?? this.groupPhotoUrl,
+      lastMessage: forceNullValue
+          ? lastMessage
+          : lastMessage ?? this.lastMessage,
       users: forceNullValue ? users : users ?? this.users,
       chatRoomCreateBy: forceNullValue
           ? chatRoomCreateBy

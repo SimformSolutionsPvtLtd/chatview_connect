@@ -83,12 +83,12 @@ final class ChatManager extends ChatController {
     ChatControllerConfig? config,
   }) {
     return ChatManager._(
-      storage: service.storage,
-      database: service.database,
-      scrollController: scrollController,
-      currentUser: participants.currentUser,
-      otherUsers: participants.otherUsers,
-    )
+        storage: service.storage,
+        database: service.database,
+        scrollController: scrollController,
+        currentUser: participants.currentUser,
+        otherUsers: participants.otherUsers,
+      )
       .._config = config
       .._chatRoomId = id
       .._currentChatRoomMetadata = participants
@@ -148,16 +148,17 @@ final class ChatManager extends ChatController {
       currentUser: currentUser,
       otherUsers: otherUsers,
       groupPhotoUrl: chatRoomType.isGroup ? groupProfile : null,
-      groupName: groupName ??
+      groupName:
+          groupName ??
           (chatRoomType.isGroup ? otherUsers.toJoinString(', ') : null),
     );
     return ChatManager._(
-      storage: service.storage,
-      database: service.database,
-      scrollController: scrollController,
-      currentUser: currentUser,
-      otherUsers: otherUsers,
-    )
+        storage: service.storage,
+        database: service.database,
+        scrollController: scrollController,
+        currentUser: currentUser,
+        otherUsers: otherUsers,
+      )
       .._config = config
       .._config?.chatRoomMetadata?.call(chatRoomParticipants)
       .._chatRoomId = chatRoomId ?? const Uuid().v8()
@@ -167,14 +168,13 @@ final class ChatManager extends ChatController {
   }
 
   ChatManager._({
-    required DatabaseService database,
-    required StorageService storage,
+    required this._database,
+    required this._storage,
     required super.scrollController,
     required super.otherUsers,
     required super.currentUser,
     super.initialMessageList = const [],
-  })  : _storage = storage,
-        _database = database;
+  });
 
   final StorageService _storage;
   final DatabaseService _database;
@@ -188,7 +188,7 @@ final class ChatManager extends ChatController {
 
   StreamSubscription<List<Message>>? _messagesStream;
   StreamSubscription<Map<String, ChatRoomParticipant>>?
-      _chatRoomParticipantsStream;
+  _chatRoomParticipantsStream;
   StreamSubscription<ChatRoomDisplayMetadata>? _chatRoomDisplayMetadataStream;
   ChatControllerConfig? _config;
   ChatRoomMetadata? _currentChatRoomMetadata;
@@ -282,18 +282,16 @@ final class ChatManager extends ChatController {
                 retry: ChatViewConnectConstants.defaultRetry,
               )
             : Future<DateTime?>.value())
-        .then(
-      (startMessageTimestamp) {
-        _messagesStream = _database
-            .getMessagesStream(
-              chatId: chatRoomId,
-              sortBy: MessageSortBy.createAt,
-              sortOrder: MessageSortOrder.asc,
-              from: startMessageTimestamp,
-            )
-            .listen(_listenMessages);
-      },
-    );
+        .then((startMessageTimestamp) {
+          _messagesStream = _database
+              .getMessagesStream(
+                chatId: chatRoomId,
+                sortBy: MessageSortBy.createAt,
+                sortOrder: MessageSortOrder.asc,
+                from: startMessageTimestamp,
+              )
+              .listen(_listenMessages);
+        });
   }
 
   /// Sends a message and optionally attaches a reply message and message type.
@@ -391,8 +389,7 @@ final class ChatManager extends ChatController {
         syncImageWithStorage: _storageConfig.syncImage,
         syncVoiceWithStorage: _storageConfig.syncVoice,
         onDeleteMedia: _storage.deleteMedia,
-        onUploadMedia: (message, {fileName, uploadPath}) =>
-            _storage.uploadMedia(
+        onUploadMedia: (message, {fileName, uploadPath}) => _storage.uploadMedia(
           // Set retry to 0 because the retry mechanism is already handled in
           // the parent method.
           retry: 0,
@@ -487,17 +484,17 @@ final class ChatManager extends ChatController {
     if (!_isInitialized) return Future.value();
     final messages = await switch (direction) {
       ChatPaginationDirection.next => _database.getNextMessages(
-          chatId: chatRoomId,
-          messageId: message.id,
-          batchSize: batchSize,
-          retry: ChatViewConnectConstants.defaultRetry,
-        ),
+        chatId: chatRoomId,
+        messageId: message.id,
+        batchSize: batchSize,
+        retry: ChatViewConnectConstants.defaultRetry,
+      ),
       ChatPaginationDirection.previous => _database.getPreviousMessages(
-          chatId: chatRoomId,
-          messageId: message.id,
-          batchSize: batchSize,
-          retry: ChatViewConnectConstants.defaultRetry,
-        ),
+        chatId: chatRoomId,
+        messageId: message.id,
+        batchSize: batchSize,
+        retry: ChatViewConnectConstants.defaultRetry,
+      ),
     };
     loadMoreData(messages);
   }
@@ -516,8 +513,7 @@ final class ChatManager extends ChatController {
         syncImageWithStorage: _storageConfig.syncImage,
         syncVoiceWithStorage: _storageConfig.syncVoice,
         onDeleteMedia: _storage.deleteMedia,
-        onUploadMedia: (message, {fileName, uploadPath}) =>
-            _storage.uploadMedia(
+        onUploadMedia: (message, {fileName, uploadPath}) => _storage.uploadMedia(
           // Set retry to 0 because the retry mechanism is already handled in
           // the parent method.
           retry: 0,
@@ -619,9 +615,7 @@ final class ChatManager extends ChatController {
   ///
   /// Returns a [Future] that resolves to `true`
   /// if the user was successfully removed, otherwise `false`.
-  Future<bool> removeUserFromGroup({
-    required String userId,
-  }) {
+  Future<bool> removeUserFromGroup({required String userId}) {
     if (!_isInitialized) return Future.value(false);
     return _database.removeUserFromGroup(
       chatId: chatRoomId,
@@ -688,10 +682,8 @@ final class ChatManager extends ChatController {
   /// ```
   ///
   /// Returns `null` if the chat creation fails.
-  Future<String?> createChat(String userId) => _database.createOneToOneChat(
-        userId: _currentUserId,
-        otherUserId: userId,
-      );
+  Future<String?> createChat(String userId) =>
+      _database.createOneToOneChat(userId: _currentUserId, otherUserId: userId);
 
   /// Creates a new group chat with the specified details.
   ///

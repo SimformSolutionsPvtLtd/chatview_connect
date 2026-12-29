@@ -111,9 +111,7 @@ abstract final class ChatViewFireStoreCollections {
   /// the same path will be used to retrieve chat rooms.
   ///
   /// Example: 'organizations/simform/chats'
-  static CollectionReference<ChatRoom?> chatCollection([
-    String? documentPath,
-  ]) {
+  static CollectionReference<ChatRoom?> chatCollection([String? documentPath]) {
     final chatCollection = _chatCollectionNameConfig.chats;
 
     final collectionRef = documentPath == null
@@ -159,9 +157,7 @@ abstract final class ChatViewFireStoreCollections {
   /// same path used to retrieve the users.
   ///
   /// Example: 'users/user1'
-  static CollectionReference<ChatUser?> userCollection([
-    String? documentPath,
-  ]) {
+  static CollectionReference<ChatUser?> userCollection([String? documentPath]) {
     final usersCollection = _chatCollectionNameConfig.users;
 
     final collectionRef = documentPath == null

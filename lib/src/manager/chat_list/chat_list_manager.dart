@@ -60,18 +60,15 @@ final class ChatListManager extends ChatListController {
   }
 
   ChatListManager._({
-    required DatabaseService database,
-    required StorageService storage,
-    required bool includeEmptyChats,
-    required bool includeUnreadMessagesCount,
+    required this._database,
+    required this._storage,
+    required this._includeEmptyChats,
+    required this._includeUnreadMessagesCount,
     required super.initialChatList,
     required super.scrollController,
     required super.chatSorter,
     required super.sortEnable,
-  })  : _storage = storage,
-        _database = database,
-        _includeEmptyChats = includeEmptyChats,
-        _includeUnreadMessagesCount = includeUnreadMessagesCount;
+  });
 
   final StorageService _storage;
   final DatabaseService _database;
@@ -92,60 +89,59 @@ final class ChatListManager extends ChatListController {
     // This gives you individual ChatRoom objects when they change
     _listenChatRoomChangesSubscription ??= _database
         .chatRoomChangesStream(
-      userId: _currentUserId,
-      includeEmptyChats: _includeEmptyChats,
-      includeUnreadMessagesCount: _includeUnreadMessagesCount,
-      onRemovedChat: removeChat,
-    )
-        .listen(
-      (chatRoom) {
-        if (chatRoom == null) return;
+          userId: _currentUserId,
+          includeEmptyChats: _includeEmptyChats,
+          includeUnreadMessagesCount: _includeUnreadMessagesCount,
+          onRemovedChat: removeChat,
+        )
+        .listen((chatRoom) {
+          if (chatRoom == null) return;
 
-        final activeStatus = (chatRoom.chatRoomType.isOneToOne
-                ? chatRoom.users?.firstOrNull?.userActiveStatus
-                : null) ??
-            UserActiveStatus.offline;
+          final activeStatus =
+              (chatRoom.chatRoomType.isOneToOne
+                  ? chatRoom.users?.firstOrNull?.userActiveStatus
+                  : null) ??
+              UserActiveStatus.offline;
 
-        final users = chatRoom.users ?? [];
-        final usersLength = users.length;
+          final users = chatRoom.users ?? [];
+          final usersLength = users.length;
 
-        Set<ChatUser> typingUsers = {};
+          Set<ChatUser> typingUsers = {};
 
-        for (var i = 0; i < usersLength; i++) {
-          final user = users[i];
-          if (user.typingStatus.isTyped) continue;
-          typingUsers.add(
-            ChatUser(
-              id: user.userId,
-              name: user.chatUser?.name ?? 'Unknown User',
-              profilePhoto: user.chatUser?.profilePhoto,
+          for (var i = 0; i < usersLength; i++) {
+            final user = users[i];
+            if (user.typingStatus.isTyped) continue;
+            typingUsers.add(
+              ChatUser(
+                id: user.userId,
+                name: user.chatUser?.name ?? 'Unknown User',
+                profilePhoto: user.chatUser?.profilePhoto,
+              ),
+            );
+          }
+
+          final newChatRoom = ChatListItem(
+            id: chatRoom.chatId,
+            name: chatRoom.chatName,
+            chatRoomType: chatRoom.chatRoomType,
+            unreadCount: chatRoom.unreadMessagesCount,
+            imageUrl: chatRoom.chatProfile,
+            lastMessage: chatRoom.lastMessage,
+            userActiveStatus: activeStatus,
+            typingUsers: typingUsers,
+            settings: ChatSettings(
+              pinStatus: chatRoom.pinStatus,
+              pinTime: chatRoom.pinnedAt,
+              muteStatus: chatRoom.muteStatus,
             ),
           );
-        }
 
-        final newChatRoom = ChatListItem(
-          id: chatRoom.chatId,
-          name: chatRoom.chatName,
-          chatRoomType: chatRoom.chatRoomType,
-          unreadCount: chatRoom.unreadMessagesCount,
-          imageUrl: chatRoom.chatProfile,
-          lastMessage: chatRoom.lastMessage,
-          userActiveStatus: activeStatus,
-          typingUsers: typingUsers,
-          settings: ChatSettings(
-            pinStatus: chatRoom.pinStatus,
-            pinTime: chatRoom.pinnedAt,
-            muteStatus: chatRoom.muteStatus,
-          ),
-        );
-
-        if (chatListMap.containsKey(chatRoom.chatId)) {
-          updateChat(chatRoom.chatId, (previousChat) => newChatRoom);
-        } else {
-          addChat(newChatRoom);
-        }
-      },
-    );
+          if (chatListMap.containsKey(chatRoom.chatId)) {
+            updateChat(chatRoom.chatId, (previousChat) => newChatRoom);
+          } else {
+            addChat(newChatRoom);
+          }
+        });
   }
 
   /// Creates a one-to-one chat with the specified user.

@@ -78,15 +78,11 @@ class ChatRoomParticipant {
       membershipStatusTimestamp: DateTime.tryParse(
         json[_membershipStatusTimestamp].toString(),
       ),
-      pinStatus: PinStatusExtension.parse(
-        json['pin_status'].toString(),
-      ),
+      pinStatus: PinStatusExtension.parse(json['pin_status'].toString()),
       pinStatusTimestamp: DateTime.tryParse(
         json[_pinStatusTimestamp].toString(),
       ),
-      muteStatus: MuteStatusExtension.parse(
-        json['mute_status'].toString(),
-      ),
+      muteStatus: MuteStatusExtension.parse(json['mute_status'].toString()),
     );
   }
 
@@ -265,7 +261,8 @@ class ChatRoomParticipant {
   }
 
   @override
-  String toString() => 'ChatRoomParticipant('
+  String toString() =>
+      'ChatRoomParticipant('
       'userId: $userId, '
       'chatUser: $chatUser, '
       'userActiveStatus: $userActiveStatus, '

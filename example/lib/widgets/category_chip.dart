@@ -25,10 +25,7 @@ class CategoryChip extends StatelessWidget {
       pressElevation: 0,
       selected: isSelected,
       showCheckmark: false,
-      padding: const EdgeInsets.symmetric(
-        horizontal: 6,
-        vertical: 10,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(30)),
       ),

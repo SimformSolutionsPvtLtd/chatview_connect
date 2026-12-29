@@ -30,11 +30,11 @@ final class FirestoreChatDatabasePathConfig {
   ///
   /// {@macro chatview_connect.FirestoreChatDatabasePathConfig.userCollectionPath}
   FirestoreChatDatabasePathConfig({this.userCollectionPath})
-      : assert(
-          userCollectionPath == null ||
-              userCollectionPath.isValidFirestoreDocumentName,
-          'Chat Collection Path should not have the nested collection',
-        );
+    : assert(
+        userCollectionPath == null ||
+            userCollectionPath.isValidFirestoreDocumentName,
+        'Chat Collection Path should not have the nested collection',
+      );
 
   /// {@template chatview_connect.FirestoreChatDatabasePathConfig.userCollectionPath}
   /// The collection path where user data is stored.

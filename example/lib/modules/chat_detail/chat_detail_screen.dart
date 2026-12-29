@@ -52,7 +52,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
   );
 
   final ValueNotifier<Map<String, ChatRoomParticipant>>
-      _usersActivitiesNotifier = ValueNotifier({});
+  _usersActivitiesNotifier = ValueNotifier({});
 
   final ValueNotifier<ChatRoomDisplayMetadata?> _displayMetadataNotifier =
       ValueNotifier(null);
@@ -99,8 +99,9 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                 final roomType =
                     _chatRoomMetadata?.chatRoomType ?? ChatRoomType.oneToOne;
                 final randomUser = chatController.otherUsers.isNotEmpty
-                    ? chatController.otherUsers[
-                        Random().nextInt(chatController.otherUsers.length)]
+                    ? chatController.otherUsers[Random().nextInt(
+                        chatController.otherUsers.length,
+                      )]
                     : chatController.currentUser;
                 return ChatDetailScreenAppBar(
                   actions: [
@@ -135,7 +136,8 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                   descriptionWidget: ChatRoomUserActivityTile(
                     usersActivitiesNotifier: _usersActivitiesNotifier,
                     chatController: chatController,
-                    chatRoomType: _chatRoomMetadata?.chatRoomType ??
+                    chatRoomType:
+                        _chatRoomMetadata?.chatRoomType ??
                         ChatRoomType.oneToOne,
                   ),
                 );
@@ -180,20 +182,14 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                 size: 30,
               ),
             ),
-            loadMoreData: (direction, message) => chatController.onLoadMoreData(
-              direction,
-              message,
-              batchSize: 8,
-            ),
+            loadMoreData: (direction, message) =>
+                chatController.onLoadMoreData(direction, message, batchSize: 8),
             repliedMessageConfig: RepliedMessageConfiguration(
               margin: const EdgeInsets.symmetric(horizontal: 12),
               backgroundColor: Colors.grey.shade100,
               verticalBarColor: const Color(0xFF128C7E),
               loadOldReplyMessage: (messageId) =>
-                  chatController.loadOldReplyMessage(
-                messageId,
-                batchSize: 8,
-              ),
+                  chatController.loadOldReplyMessage(messageId, batchSize: 8),
               repliedMessageWidgetBuilder: (replyMessage) => ReplyMessageTile(
                 replyMessage: replyMessage,
                 chatController: chatController,
@@ -323,8 +319,8 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                 borderColor: Colors.grey.shade300,
                 reactionsBottomSheetConfig:
                     const ReactionsBottomSheetConfiguration(
-                  backgroundColor: Colors.white,
-                ),
+                      backgroundColor: Colors.white,
+                    ),
               ),
             ),
             sendMessageBuilder: (replyMessage) => ChatViewCustomChatBar(
@@ -374,9 +370,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
       chatRoomId: widget.chat.id,
       scrollController: _scrollController,
     );
-    unawaited(
-      _chatController?.updateUserActiveStatus(UserActiveStatus.online),
-    );
+    unawaited(_chatController?.updateUserActiveStatus(UserActiveStatus.online));
     if (mounted) setState(() {});
   }
 
@@ -432,9 +426,10 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
   }) async {
     switch (operation) {
       case ChatOperation.addDemoMessage:
-        final messages = MessagesData.getMessages(
-          [...controller.otherUsers.map((e) => e.id).toList(), currentUser],
-        );
+        final messages = MessagesData.getMessages([
+          ...controller.otherUsers.map((e) => e.id).toList(),
+          currentUser,
+        ]);
         final messagesLength = messages.length;
         await Future.wait([
           for (var i = 0; i < messagesLength; i++)

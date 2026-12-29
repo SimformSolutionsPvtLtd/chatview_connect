@@ -91,8 +91,7 @@ class _CreateChatScreenState extends State<CreateChatScreen> {
 
   Future<dynamic> _createGroupChat({
     String groupName = 'Test Group',
-    String groupProfilePic =
-        'https://images.unsplash.com/photo-1739305235159-308ddffb4129?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxmZWF0dXJlZC1waG90b3MtZmVlZHw2fHx8ZW58MHx8fHx8',
+    String groupProfilePic = 'https://images.unsplash.com/photo-1739305235159-308ddffb4129?w=900&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxmZWF0dXJlZC1waG90b3MtZmVlZHw2fHx8ZW58MHx8fHx8',
     bool createWithChatManager = false,
   }) async {
     final participants = <String, Role>{};

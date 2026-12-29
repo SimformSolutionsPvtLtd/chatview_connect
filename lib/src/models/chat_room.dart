@@ -98,8 +98,8 @@ class ChatRoom {
   final String chatId;
 
   /// The unique identifier of the user who created this chat room.
-  /// This is `null` for one-to-one chat rooms or if the creator information
-  /// is unavailable.
+  /// This is `null` if the creator information is unavailable, for example in
+  /// one-to-one chat rooms created before 4.0.0.
   final String? chatRoomCreateBy;
 
   /// The status of the pin in the chat room for the current user.

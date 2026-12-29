@@ -19,16 +19,12 @@ service firebase.storage {
     match /chats/{chatRoomID} {
       function isUserMember() {
       	let doc = firestore.get(getChatRoomUserPath(request.auth.uid, chatRoomID));
-      	return doc != null && doc.data.membership_status != "left"
+      	return doc != null && doc.data.membership_status == "member";
       }
 
       match /{allPaths=**} {
         allow read, write: if isSignedIn() && isUserMember();
       }
-    }
-
-    match /{allPaths=**} {
-      allow read: if isSignedIn();
     }
   }
 }

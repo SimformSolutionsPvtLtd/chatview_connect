@@ -35,7 +35,7 @@ The `chats` collection contains chat room details.
 📂 chats (Collection)
    ├── 📄 {chatId} (Document)
        ├── chat_room_type: string (one-to-one/group)
-       ├── chat_room_create_by: string (User who created the group. Applicable only for group chats.)
+       ├── chat_room_create_by: string (User who created the chat)
        ├── group_name: string (Name of the group)
        ├── group_photo_url: string (URL of the group profile picture)
 

@@ -1083,6 +1083,7 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
           membershipStatus: MembershipStatus.member,
           chatRoom: ChatRoom(
             chatId: chatRoomId ?? const Uuid().v8(),
+            chatRoomCreateBy: userId,
             chatRoomType: ChatRoomType.oneToOne,
           ),
         ) ??
@@ -1420,15 +1421,14 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
 
       await _deleteNestedChatCollections(chatId);
 
-      await Future.wait([
-        for (var i = 0; i < usersSnapshotDocsLength; i++)
-          if (usersSnapshotDocs[i].id case final userId)
-            ChatViewFireStoreCollections.chatParticipantsCollection(
-              chatRoomCollectionPath,
-            ).doc(userId).delete(),
-      ]);
-
-      await ChatViewFireStoreCollections.chatCollection().doc(chatId).delete();
+      // Deleted together, because the security rules only let a member delete
+      // the participants along with the chat.
+      final chatRef = ChatViewFireStoreCollections.chatCollection().doc(chatId);
+      final batch = chatRef.firestore.batch()..delete(chatRef);
+      for (var i = 0; i < usersSnapshotDocsLength; i++) {
+        batch.delete(usersSnapshotDocs[i].reference);
+      }
+      await batch.commit();
 
       return true;
     } catch (_) {
@@ -1659,6 +1659,20 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
             chatProfilePhoto: chatRoom.groupPhotoUrl,
           );
         });
+  }
+
+  @override
+  Stream<bool> isChatMemberStream({
+    required String chatId,
+    required String userId,
+  }) {
+    return ChatViewFireStoreCollections.chatParticipantsCollection(
+          _chatRoomCollectionPath(chatId),
+        )
+        .doc(userId)
+        .snapshots()
+        .map((user) => user.data()?.membershipStatus?.isMember ?? false)
+        .distinct();
   }
 
   @override

@@ -697,6 +697,18 @@ abstract interface class DatabaseService {
     String? userId,
   });
 
+  /// Returns a stream of whether the user is a current member of the chat.
+  ///
+  /// It is `false` after the user leaves or is removed from the group.
+  ///
+  /// **Parameters:**
+  /// - (required): [chatId] A unique identifier for the chat room.
+  /// - (required): [userId] The unique identifier of the user.
+  Stream<bool> isChatMemberStream({
+    required String chatId,
+    required String userId,
+  });
+
   /// {@template chatview_connect.DatabaseService.getUserMembershipTimestamp}
   /// Retrieves the timestamp of when a user was added to a group chat.
   /// This timestamp helps determine which messages should be displayed

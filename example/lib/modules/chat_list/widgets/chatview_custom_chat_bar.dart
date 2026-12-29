@@ -349,6 +349,7 @@ class _ChatViewCustomChatBarState extends State<ChatViewCustomChatBar> {
                                         ),
                                         onPressed: (path, _) {
                                           if (path?.isEmpty ?? true) return;
+                                          widget.editingMessage.value = null;
                                           ChatView.closeReplyMessageView(
                                             context,
                                           );
@@ -453,20 +454,36 @@ class _ChatViewCustomChatBarState extends State<ChatViewCustomChatBar> {
     final text = _textController.text.trim();
     if (text.isNotEmpty) {
       if (widget.editingMessage.value case final message?) {
-        if (text != message.message) {
-          widget.chatController.onEditTap(
-            message,
-            message.copyWith(message: text),
-          );
-        }
         // Clears the text field too.
         widget.editingMessage.value = null;
+        if (text != message.message) unawaited(_saveEdit(message, text));
         return;
       }
       ChatView.closeReplyMessageView(context);
       widget.onSendTap?.call(text, _replyMessage, MessageType.text);
       _textController.clear();
       _hasTextNotifier.value = false;
+    }
+  }
+
+  Future<void> _saveEdit(Message message, String text) async {
+    try {
+      await widget.chatController.onEditTap(
+        message,
+        message.copyWith(message: text),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Couldn't save the edited message")),
+      );
+      // Bring the edit back, unless the user already started something else.
+      if (widget.editingMessage.value == null &&
+          _textController.text.isEmpty &&
+          _replyMessage.message.isEmpty) {
+        widget.editingMessage.value = message;
+        _textController.text = text;
+      }
     }
   }
 
@@ -511,6 +528,7 @@ class _ChatViewCustomChatBarState extends State<ChatViewCustomChatBar> {
       }
       isRecording.value = false;
       if (path?.isEmpty ?? true) return;
+      widget.editingMessage.value = null;
       ChatView.closeReplyMessageView(context);
       widget.onSendTap?.call(path!, _replyMessage, MessageType.voice);
     }

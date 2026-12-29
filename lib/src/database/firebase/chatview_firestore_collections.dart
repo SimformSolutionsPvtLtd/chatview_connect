@@ -25,7 +25,9 @@ abstract final class ChatViewFireStoreCollections {
   /// reads first. Documents only keep [_updateAt] up to date.
   static const String _updatedAt = 'updated_at';
 
-  static final _firestoreInstance = FirebaseFirestore.instance;
+  /// The Firestore instance of all collections. Tests replace it with a fake.
+  @visibleForTesting
+  static FirebaseFirestore firestoreInstance = FirebaseFirestore.instance;
 
   static FirestoreChatCollectionNameConfig get _chatCollectionNameConfig =>
       ChatViewConnect.instance.getFirestoreChatCollectionNameConfig;
@@ -48,8 +50,8 @@ abstract final class ChatViewFireStoreCollections {
   ]) {
     final messagesCollection = _chatCollectionNameConfig.messages;
     final collectionRef = documentPath == null
-        ? _firestoreInstance.collection(messagesCollection)
-        : _firestoreInstance.doc(documentPath).collection(messagesCollection);
+        ? firestoreInstance.collection(messagesCollection)
+        : firestoreInstance.doc(documentPath).collection(messagesCollection);
 
     return collectionRef.withConverter(
       fromFirestore: messageFromFirestore,
@@ -132,8 +134,8 @@ abstract final class ChatViewFireStoreCollections {
     final chatCollection = _chatCollectionNameConfig.chats;
 
     final collectionRef = documentPath == null
-        ? _firestoreInstance.collection(chatCollection)
-        : _firestoreInstance.doc(documentPath).collection(chatCollection);
+        ? firestoreInstance.collection(chatCollection)
+        : firestoreInstance.doc(documentPath).collection(chatCollection);
 
     return collectionRef.withConverter(
       fromFirestore: _chatFromFirestore,
@@ -178,8 +180,8 @@ abstract final class ChatViewFireStoreCollections {
     final usersCollection = _chatCollectionNameConfig.users;
 
     final collectionRef = documentPath == null
-        ? _firestoreInstance.collection(usersCollection)
-        : _firestoreInstance.doc(documentPath).collection(usersCollection);
+        ? firestoreInstance.collection(usersCollection)
+        : firestoreInstance.doc(documentPath).collection(usersCollection);
 
     return collectionRef.withConverter(
       fromFirestore: _userFromFirestore,
@@ -223,8 +225,8 @@ abstract final class ChatViewFireStoreCollections {
     const chatUsersCollection = ChatViewFireStorePath.users;
 
     final chatUsersCollectionRef = documentPath == null
-        ? _firestoreInstance.collection(chatUsersCollection)
-        : _firestoreInstance.doc(documentPath).collection(chatUsersCollection);
+        ? firestoreInstance.collection(chatUsersCollection)
+        : firestoreInstance.doc(documentPath).collection(chatUsersCollection);
 
     return chatUsersCollectionRef.withConverter(
       fromFirestore: _chatParticipantsFromFirestore,
@@ -268,8 +270,8 @@ abstract final class ChatViewFireStoreCollections {
   }) {
     final userChatsCollection = _chatCollectionNameConfig.userChats;
     final collection = documentPath == null
-        ? _firestoreInstance.collection(userChatsCollection)
-        : _firestoreInstance.doc(documentPath).collection(userChatsCollection);
+        ? firestoreInstance.collection(userChatsCollection)
+        : firestoreInstance.doc(documentPath).collection(userChatsCollection);
     return collection
         .doc(userId)
         .collection(ChatViewFireStorePath.chats)
@@ -309,8 +311,8 @@ abstract final class ChatViewFireStoreCollections {
   }) {
     final userChatsCollection = _chatCollectionNameConfig.userChats;
     final collection = documentPath == null
-        ? _firestoreInstance.collection(userChatsCollection)
-        : _firestoreInstance.doc(documentPath).collection(userChatsCollection);
+        ? firestoreInstance.collection(userChatsCollection)
+        : firestoreInstance.doc(documentPath).collection(userChatsCollection);
     return collection.withConverter(
       fromFirestore: _userChatFromFirestore,
       toFirestore: _userChatToFirestore,

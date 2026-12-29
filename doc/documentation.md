@@ -201,7 +201,8 @@ ChatView(
 ### Editing messages
 
 `onEditTap` saves the new text and the edit time of a text message. The message then shows the
-*Edited* label, and keeps its place in the chat and in the chat list.
+*Edited* label, and keeps its place in the chat and in the chat list. Replies that were already sent
+keep quoting the old text.
 
 With a custom `sendMessageBuilder`, `ChatView.onEditTap` is not called. Get the message to edit from
 `MessageActionsPopupConfig.onEditTap`, and save it from your own text field:
@@ -349,7 +350,7 @@ The `chats` collection contains chat room details.
 📂 chats (Collection)
    ├── 📄 {chatId} (Document)
        ├── chat_room_type: string (one-to-one/group)
-       ├── chat_room_create_by: string (User who created the group. Applicable only for group chats.)
+       ├── chat_room_create_by: string (User who created the chat)
        ├── group_name: string (Name of the group)
        ├── group_photo_url: string (URL of the group profile picture)
 
@@ -423,6 +424,17 @@ including images and audio messages.
 
 # Firebase Security Rules
 
+With these rules:
+
+- Users can send messages only as themselves, so `sentBy` must be the ID of the signed-in user.
+- Members can react to a message and mark it as read, but only its sender can edit the text.
+- Users who left or were removed from a group can't read, send or change its messages. Media links
+  they already have keep working.
+- The creator and the type of a chat can't be changed while the chat exists. A member can still delete
+  the chat, and then a new one can be created with the same ID.
+- Only chat media is readable. If your app keeps other files in the same bucket, such as profile
+  pictures, add your own rules for them.
+
 ## Firestore Database:
 
 ```text
@@ -476,7 +488,7 @@ service cloud.firestore {
     }
 
     function getChatPath(chatRoomID) {
-      return /databases/$(database)/documents/chats/$(chatRoomID);
+      return /databases/$(database)/documents/$(chatCollection())/$(chatRoomID);
     }
 
     function getUserPath(userId) {
@@ -496,7 +508,7 @@ service cloud.firestore {
 
       function checkIsUserMember(userId) {
       	let doc = get(getChatRoomUserPath(userId, chatRoomID));
-        return doc != null && (doc != null && doc.data.membership_status != "left");
+        return doc != null && doc.data.membership_status == "member";
       }
 
       function isUserExists() {
@@ -517,20 +529,24 @@ service cloud.firestore {
         return chatRoomType is string && ("oneToOne" == chatRoomType || "group" == chatRoomType);
       }
 
-      function allowUpdateChatRoom() {
-      	let doc = get(getChatPath(chatRoomID));
-        return doc == null ? false : (doc.data.chat_room_type == "group" ? checkIsUserMember(request.auth.uid) : true);
+      // The creator decides who can add themselves, so it can't be changed later.
+      function isCreatorOrTypeChanged() {
+        return request.resource.data.diff(resource.data).affectedKeys().hasAny(["chat_room_create_by", "chat_room_type"]);
       }
 
-      allow delete: if isValidChatCollection(collection) && isSignedIn();
-      allow create: if isValidChatCollection(collection) && isUserExists() && isRoomCorrect();
+      allow delete: if isValidChatCollection(collection) && isUserInChatRoom() && checkIsUserMember(request.auth.uid);
+      allow create: if isValidChatCollection(collection) && isUserExists() && isRoomCorrect() && request.resource.data.chat_room_create_by == request.auth.uid;
       allow read: if isValidChatCollection(collection) && isUserInChatRoom();
-      allow update: if isValidChatCollection(collection) && isUserInChatRoom() && allowUpdateChatRoom();
+      allow update: if isValidChatCollection(collection) && isUserInChatRoom() && checkIsUserMember(request.auth.uid) && !isCreatorOrTypeChanged();
 
-      match /{collection}/{messageId} {
+      match /{subCollection}/{messageId} {
+        function isMessagePath() {
+          return isValidChatCollection(collection) && isValidMessageCollection(subCollection);
+        }
+
         function isValidMessage() {
           let data = request.resource.data;
-          return ("sentBy" in data) && data.sentBy is string && ("createdAt" in data) && data.createdAt is timestamp;
+          return ("sentBy" in data) && data.sentBy == request.auth.uid && ("createdAt" in data) && data.createdAt is timestamp;
         }
 
         function isValidUpdate() {
@@ -538,59 +554,62 @@ service cloud.firestore {
         	return "update_at" in data || "status" in data || "update" in data;
         }
 
-        // Only the sender can edit the message text.
+        // Members can react to a message and mark it as read. Only the sender can edit its text.
+        // Sending the same message again, for example in a retry, changes createdAt.
         function isAllowedEdit() {
           let changedKeys = request.resource.data.diff(resource.data).affectedKeys();
-          return !changedKeys.hasAny(["message", "edited_at", "sentBy"]) || resource.data.sentBy == request.auth.uid;
+          return changedKeys.hasOnly(["reaction", "status", "update", "update_at"]) ||
+            (resource.data.sentBy == request.auth.uid && changedKeys.hasOnly(["message", "edited_at", "createdAt", "reaction", "status", "update", "update_at"]));
         }
 
-        allow create: if isValidMessageCollection(collection) && isSignedIn() && checkIsUserMember(request.auth.uid) && isValidMessage();
-        allow read: if isValidMessageCollection(collection) && isUserInChatRoom();
-        allow delete: if isValidMessageCollection(collection) && isUserInChatRoom() && checkIsUserMember(request.auth.uid);
-        allow update: if isValidMessageCollection(collection) && isUserInChatRoom() && checkIsUserMember(request.auth.uid) && isValidUpdate() && isAllowedEdit();
+        allow create: if isMessagePath() && isSignedIn() && checkIsUserMember(request.auth.uid) && isValidMessage();
+        allow read: if isMessagePath() && isUserInChatRoom() && checkIsUserMember(request.auth.uid);
+        allow delete: if isMessagePath() && isUserInChatRoom() && checkIsUserMember(request.auth.uid);
+        allow update: if isMessagePath() && isUserInChatRoom() && checkIsUserMember(request.auth.uid) && isValidUpdate() && isAllowedEdit();
       }
 
       match /users/{userId} {
-      	function isInChatRoom() {
-        	return isSignedIn() && exists(getChatRoomUserPath(userId, chatRoomID));
-      	}
-        
-        function isValidUpdate() {
-          let data = request.resource.data;
-          let hasPinOrMuteStatus = "pin_status" in data || "mute_status" in data;
-          return hasPinOrMuteStatus ? request.auth.uid == userId  : true;
+        function isChatCreator() {
+          return get(getChatPath(chatRoomID)).data.chat_room_create_by == request.auth.uid;
         }
 
+        // Only the user can pin or mute the chat for themselves.
+        function isAllowedPinOrMute() {
+          return request.auth.uid == userId || resource == null ||
+            !request.resource.data.diff(resource.data).affectedKeys().hasAny(["pin_status", "pin_status_timestamp", "mute_status"]);
+        }
+
+        // Members can add others. Only the creator can add themselves, to start the chat.
         function allowUserCreation() {
-          let isUserExistsInChatRoom = exists(getChatRoomUserPath(userId, chatRoomID));
           let isCurrentUserExistsInChatRoom = exists(getChatRoomUserPath(request.auth.uid, chatRoomID));
-          return isCurrentUserExistsInChatRoom ? checkIsUserMember(request.auth.uid) : request.auth.uid == userId;
+          return isCurrentUserExistsInChatRoom ? checkIsUserMember(request.auth.uid) : request.auth.uid == userId && isChatCreator();
         }
 
-        allow delete: if (isUserInChatRoom() && checkIsUserMember(request.auth.uid)) || isInChatRoom();
-      	allow create: if isUserExists() && isChatRoomExist() && allowUserCreation();
-        allow update: if isUserInChatRoom() && checkIsUserMember(request.auth.uid) && isValidUpdate();
-        allow read: if isUserInChatRoom();
+        // Only when a member deletes the whole chat, so that a removed member can't delete their record and rejoin.
+        allow delete: if isValidChatCollection(collection) && isUserInChatRoom() && checkIsUserMember(request.auth.uid) && !existsAfter(getChatPath(chatRoomID));
+        allow create: if isValidChatCollection(collection) && isUserExists() && isChatRoomExist() && allowUserCreation();
+        allow update: if isValidChatCollection(collection) && isUserInChatRoom() && checkIsUserMember(request.auth.uid) && isAllowedPinOrMute();
+        allow read: if isValidChatCollection(collection) && isUserInChatRoom();
       }
     }
 
     match /{collection}/{userId} {
 
-      allow update: if isValidUserChatsCollection(collection) && request.auth.uid == userId;
-      allow read, write: if isValidUserChatsCollection(collection) && isSignedIn();
+      allow write: if isValidUserChatsCollection(collection) && isSignedIn() && request.auth.uid == userId;
+      allow read: if isValidUserChatsCollection(collection) && isSignedIn();
 
       match /chats/{chatId} {
 
-        function isUserInChatRoom() {
-          return isSignedIn() && exists(getChatRoomUserPath(request.auth.uid, chatId));
+        function isCurrentUserMember() {
+          return get(getChatRoomUserPath(request.auth.uid, chatId)).data.membership_status == "member";
       	}
 
       	function isUserExists() {
       	  return exists(getChatRoomUserPath(userId, chatId));
       	}
 
-      	allow read: if isSignedIn() && request.auth.uid == userId;
-        allow create, update, delete: if isUserExists();
+      	allow read: if isValidUserChatsCollection(collection) && isSignedIn() && request.auth.uid == userId;
+        allow create, update, delete: if isValidUserChatsCollection(collection) && isSignedIn() && isUserExists() && (request.auth.uid == userId || isCurrentUserMember());
       }
 
     }
@@ -622,16 +641,12 @@ service firebase.storage {
     match /chats/{chatRoomID} {
       function isUserMember() {
       	let doc = firestore.get(getChatRoomUserPath(request.auth.uid, chatRoomID));
-      	return doc != null && doc.data.membership_status != "left"
+      	return doc != null && doc.data.membership_status == "member";
       }
 
       match /{allPaths=**} {
         allow read, write: if isSignedIn() && isUserMember();
       }
-    }
-
-    match /{allPaths=**} {
-      allow read: if isSignedIn();
     }
   }
 }

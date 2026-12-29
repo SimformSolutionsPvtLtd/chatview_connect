@@ -11,6 +11,21 @@
   Firebase packages directly must update them too, for example `firebase_core` to 5.x.
 * **Feat**: Add `ChatManager.onEditTap()` to edit text messages. Update your Firestore rules so that
   only the sender can edit a message.
+* **Breaking**: With the new Firestore rules, users can send messages only as themselves. If your app calls
+  `onSendTapFromMessage()` with the `sentBy` of another user, send those messages from your backend.
+* **Fix**: Update your Firestore and Storage rules so that members who left or were removed from a group can't
+  read, send or change messages, and only current chat members can open the media files of a chat. Media links
+  they already have keep working. When a user is added back while the chat is open, its messages load again.
+* **Breaking**: The new Storage rules no longer let every signed-in user read every file. If your app keeps
+  other files in the same bucket, such as profile pictures, add your own rules for them.
+* **Fix**: Update your Firestore rules so that users can't add themselves to a chat, only current members can
+  delete it, and nobody can change the creator or type of an existing chat. Deploy the new rules after your
+  users update the app. In older versions, creating a one-to-one chat fails with the new rules, and deleting
+  a chat removes its messages and media but not the chat itself.
+* **Fix**: Update your Firestore rules so that only signed-in chat members can change the chat list of another
+  member, and only the user can pin or mute a chat for themselves.
+* **Fix**: Fix the rules in the documentation blocking members from being removed from or added back to a
+  group.
 * **Chore**: [68](https://github.com/SimformSolutionsPvtLtd/chatview_connect/pull/68) Use
   `flutter/foundation.dart` instead of the deprecated Material import.
 * **Fix**: [69](https://github.com/SimformSolutionsPvtLtd/chatview_connect/pull/69) Fix

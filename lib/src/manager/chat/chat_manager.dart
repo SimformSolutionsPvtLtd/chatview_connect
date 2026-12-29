@@ -187,6 +187,7 @@ final class ChatManager extends ChatController {
   );
 
   StreamSubscription<List<Message>>? _messagesStream;
+  StreamSubscription<bool>? _membershipStream;
   StreamSubscription<Map<String, ChatRoomParticipant>>?
   _chatRoomParticipantsStream;
   StreamSubscription<ChatRoomDisplayMetadata>? _chatRoomDisplayMetadataStream;
@@ -208,6 +209,11 @@ final class ChatManager extends ChatController {
 
   // This is for identifying that is chat room is created
   bool _isChatRoomCreated = false;
+
+  bool _hasLoadedMessages = false;
+
+  // Whether the messages were loaded again without seeing the removal.
+  bool _hasReloadedAsMember = false;
 
   bool get _isInitialized =>
       _chatRoomParticipantsStream != null || _messagesStream != null;
@@ -275,7 +281,11 @@ final class ChatManager extends ChatController {
           ),
         );
 
-    (chatRoomType.isGroup
+    _loadMessages();
+  }
+
+  void _loadMessages() {
+    ((_chatRoomType?.isGroup ?? false)
             ? _database.getUserMembershipTimestamp(
                 chatId: chatRoomId,
                 userId: _currentUserId,
@@ -283,6 +293,8 @@ final class ChatManager extends ChatController {
               )
             : Future<DateTime?>.value())
         .then((startMessageTimestamp) {
+          // Closed in the meantime.
+          if (_chatRoomId == null) return;
           _messagesStream = _database
               .getMessagesStream(
                 chatId: chatRoomId,
@@ -290,7 +302,7 @@ final class ChatManager extends ChatController {
                 sortOrder: MessageSortOrder.asc,
                 from: startMessageTimestamp,
               )
-              .listen(_listenMessages);
+              .listen(_listenMessages, onError: _onMessagesError);
         });
   }
 
@@ -799,6 +811,8 @@ final class ChatManager extends ChatController {
     _chatRoomParticipantsStream = null;
     _messagesStream?.cancel();
     _messagesStream = null;
+    _membershipStream?.cancel();
+    _membershipStream = null;
     _config = null;
     _isChatRoomCreated = false;
     _currentChatRoomMetadata = null;
@@ -866,7 +880,45 @@ final class ChatManager extends ChatController {
     // TODO(YASH): Rebuild chatview once the user details updated.
   }
 
+  /// Handles the permission error that ends the messages stream when the
+  /// current user leaves or is removed from the group while the chat is open.
+  void _onMessagesError(Object error, StackTrace stackTrace) {
+    final isAccessLost =
+        _hasLoadedMessages &&
+        error is FirebaseException &&
+        FirestoreExceptionTypeExtension.fromCode(error.code) ==
+            FirestoreExceptionType.permissionDenied;
+    if (!isAccessLost) {
+      Zone.current.handleUncaughtError(error, stackTrace);
+      return;
+    }
+    _messagesStream?.cancel();
+    debugPrint('chatview_connect: No longer listening to messages. $error');
+    _loadMessagesOnceAddedBack();
+  }
+
+  void _loadMessagesOnceAddedBack() {
+    // The user may be added back before the removal is seen, so load once for a
+    // current member. After that, load only once a removal is seen, or an error
+    // that has another cause would load the messages again and again.
+    var isRemoved = false;
+    _membershipStream?.cancel();
+    _membershipStream = _database
+        .isChatMemberStream(chatId: chatRoomId, userId: _currentUserId)
+        .listen((isMember) {
+          if (!isMember) {
+            isRemoved = true;
+          } else if (isRemoved || !_hasReloadedAsMember) {
+            _hasReloadedAsMember = !isRemoved;
+            _membershipStream?.cancel();
+            _membershipStream = null;
+            _loadMessages();
+          }
+        }, onError: (_) {}); // The chat was deleted.
+  }
+
   void _listenMessages(List<Message> messages) {
+    _hasLoadedMessages = true;
     initialMessageList = messages;
     messageStreamController.sink.add(messages);
   }

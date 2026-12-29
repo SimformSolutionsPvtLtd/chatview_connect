@@ -6,6 +6,9 @@
   `flutter/foundation.dart` instead of the deprecated Material import.
 * **Fix**: [69](https://github.com/SimformSolutionsPvtLtd/chatview_connect/pull/69) Fix
   `Message.updatedAt` keeping its old time after a reaction.
+* **Fix**: [70](https://github.com/SimformSolutionsPvtLtd/chatview_connect/pull/70) Fix `pinChat()`
+  and `muteChat()` not saving the change when the first attempt fails. They now throw the Firebase
+  error if every attempt fails.
 
 ## 3.0.0
 

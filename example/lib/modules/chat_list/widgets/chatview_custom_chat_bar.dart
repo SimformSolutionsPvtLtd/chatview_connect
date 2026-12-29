@@ -36,6 +36,13 @@ class _ChatViewCustomChatBarState extends State<ChatViewCustomChatBar> {
 
   final voiceRecordingConfig = const VoiceRecordingConfig();
   final isRecording = ValueNotifier(false);
+
+  /// Whether `record()` is still being awaited.
+  bool _isStartingRecording = false;
+
+  /// Whether `stop()` is still being awaited.
+  bool _isStoppingRecording = false;
+
   final _focusNode = FocusNode();
   final _textController = TextEditingController();
   final _hasTextNotifier = ValueNotifier<bool>(false);
@@ -45,7 +52,7 @@ class _ChatViewCustomChatBarState extends State<ChatViewCustomChatBar> {
   @override
   void initState() {
     super.initState();
-    if (!kIsWeb && (Platform.isIOS || Platform.isAndroid)) {
+    if (!kIsWeb && (Platform.isIOS || Platform.isAndroid || Platform.isMacOS)) {
       controller = RecorderController();
     }
     _textController.addListener(_onTextChanged);
@@ -340,6 +347,16 @@ class _ChatViewCustomChatBarState extends State<ChatViewCustomChatBar> {
   @override
   void dispose() {
     debouncer.dispose();
+    final recorder = controller;
+    // While starting or stopping, `_recordOrStop` or `_stopRecording` disposes
+    // the recorder instead.
+    if (recorder != null && !_isStartingRecording && !_isStoppingRecording) {
+      if (isRecording.value) {
+        unawaited(_discardRecording(recorder));
+      } else {
+        recorder.dispose();
+      }
+    }
     _textController.removeListener(_onTextChanged);
     _textController.dispose();
     _focusNode.dispose();
@@ -351,19 +368,36 @@ class _ChatViewCustomChatBarState extends State<ChatViewCustomChatBar> {
   }
 
   Future<void> _cancelRecording() async {
-    if (!isRecording.value) return;
-    final path = await controller?.stop();
-    if (path == null) {
-      isRecording.value = false;
-      return;
-    }
-    final file = File(path);
-
-    if (await file.exists()) {
-      await file.delete();
-    }
-
+    if (!isRecording.value || _isStoppingRecording) return;
+    await _deleteRecording(await _stopRecording());
     isRecording.value = false;
+  }
+
+  Future<String?> _stopRecording() async {
+    _isStoppingRecording = true;
+    try {
+      return await controller?.stop();
+    } finally {
+      _isStoppingRecording = false;
+      // Closed while stopping.
+      if (!mounted) controller?.dispose();
+    }
+  }
+
+  /// Stops a recording that can no longer be sent because the screen was
+  /// closed, and deletes its file.
+  Future<void> _discardRecording(RecorderController recorder) async {
+    try {
+      await _deleteRecording(await recorder.stop());
+    } finally {
+      recorder.dispose();
+    }
+  }
+
+  Future<void> _deleteRecording(String? path) async {
+    if (path == null || path.isEmpty) return;
+    final file = File(path);
+    if (await file.exists()) await file.delete();
   }
 
   void _sendMessage() {
@@ -386,16 +420,38 @@ class _ChatViewCustomChatBarState extends State<ChatViewCustomChatBar> {
       return;
     }
 
+    // A second tap would start a second recording, or send this one twice.
+    if (_isStartingRecording || _isStoppingRecording) return;
+
     if (!isRecording.value) {
-      await controller?.record(
-        recorderSettings: voiceRecordingConfig.recorderSettings,
-      );
-      isRecording.value = true;
+      _isStartingRecording = true;
+      try {
+        await controller?.record(
+          recorderSettings: voiceRecordingConfig.recorderSettings,
+        );
+      } catch (_) {
+        if (!mounted) controller?.dispose();
+        rethrow;
+      } finally {
+        _isStartingRecording = false;
+      }
+      if (!mounted) {
+        // Closed while starting: stop it, or the microphone stays on.
+        final recorder = controller;
+        if (recorder != null) await _discardRecording(recorder);
+        return;
+      }
+      // Stays false when the microphone permission is denied.
+      isRecording.value = controller?.isRecording ?? false;
     } else {
-      final path = await controller?.stop();
+      final path = await _stopRecording();
+      if (!mounted) {
+        await _deleteRecording(path);
+        return;
+      }
       isRecording.value = false;
       if (path?.isEmpty ?? true) return;
-      if (mounted) ChatView.closeReplyMessageView(context);
+      ChatView.closeReplyMessageView(context);
       widget.onSendTap?.call(path!, _replyMessage, MessageType.voice);
     }
   }

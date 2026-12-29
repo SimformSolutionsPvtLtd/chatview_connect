@@ -24,14 +24,13 @@ environment:
 dependencies:
   chatview_utils: ^4.0.0
 
-  cloud_firestore: ^6.1.1
-  firebase_storage: ^13.0.5
+  cloud_firestore: ^7.0.0
+  firebase_storage: ^14.0.0
 
   flutter:
     sdk: flutter
 
   http: ^1.4.0
-  intl: ^0.20.2
   path: ^1.9.0
   rxdart: ^0.28.0
   uuid: ^4.5.1

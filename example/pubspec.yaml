@@ -35,9 +35,9 @@ dependencies:
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
-  cupertino_icons: ^1.0.2
-  firebase_core: ^4.3.0
-  cloud_firestore: ^6.1.1
+  cupertino_icons: ^2.0.0
+  firebase_core: ^5.3.0
+  cloud_firestore: ^7.3.0
   uuid: ^4.5.1
   intl:
   audio_waveforms: ^3.0.1

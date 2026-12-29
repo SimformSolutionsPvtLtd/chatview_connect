@@ -4,6 +4,8 @@
   `chatview_utils` to `>=3.1.0 <3.2.0` so `chatview_connect` resolves with `chatview` 3.1.0.
 * **Chore**: [68](https://github.com/SimformSolutionsPvtLtd/chatview_connect/pull/68) Use
   `flutter/foundation.dart` instead of the deprecated Material import.
+* **Fix**: [69](https://github.com/SimformSolutionsPvtLtd/chatview_connect/pull/69) Fix
+  `Message.updatedAt` keeping its old time after a reaction.
 
 ## 3.0.0
 

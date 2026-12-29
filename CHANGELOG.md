@@ -2,6 +2,9 @@
 
 * **Fix**: [66](https://github.com/SimformSolutionsPvtLtd/chatview_connect/issues/66) Update
   `chatview_utils` to `>=3.1.0 <3.2.0` so `chatview_connect` resolves with `chatview` 3.1.0.
+* **Fix**: [70](https://github.com/SimformSolutionsPvtLtd/chatview_connect/pull/70) Fix `pinChat()`
+  and `muteChat()` not saving the change when the first attempt fails. They now throw the Firebase
+  error if every attempt fails.
 
 ## 3.0.0
 

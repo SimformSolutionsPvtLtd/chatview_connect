@@ -239,6 +239,8 @@ final class ChatListManager extends ChatListController {
   ///
   /// **Parameters:**
   /// - (required): [result] The record containing the chat and its pin status.
+  ///
+  /// Throws a [FirebaseException] if every attempt to save the change fails.
   Future<void> pinChat(ChatStatusRecord<PinStatus> result) {
     return _database.updateChatRoomUserMetadata(
       userId: _currentUserId,
@@ -254,6 +256,8 @@ final class ChatListManager extends ChatListController {
   ///
   /// **Parameters:**
   /// - (required): [result] The record containing the chat and its mute status.
+  ///
+  /// Throws a [FirebaseException] if every attempt to save the change fails.
   Future<void> muteChat(ChatStatusRecord<MuteStatus> result) {
     return _database.updateChatRoomUserMetadata(
       userId: _currentUserId,

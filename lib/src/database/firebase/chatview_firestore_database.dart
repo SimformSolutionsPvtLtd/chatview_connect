@@ -548,6 +548,8 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
             chatId: chatId,
             typingStatus: typingStatus,
             membershipStatus: membershipStatus,
+            pinStatus: pinStatus,
+            muteStatus: muteStatus,
             chatRoomUserData: chatRoomUserData,
             ifDataNotFound: ifDataNotFound,
           );

@@ -85,6 +85,7 @@ final class ChatViewFirebaseStorage implements StorageService {
     return '${messageIdWithSendBy}_${timestamp}_$fileName$fileExtension';
   }
 
+  /// Uploads the file and returns its download URL, retrying up to [retry] times.
   Future<String?> _uploadFile({
     required int retry,
     required Message message,
@@ -103,13 +104,13 @@ final class ChatViewFirebaseStorage implements StorageService {
       if (message.messageType.isImage && kIsWeb) {
         final bytes = await http.readBytes(Uri.parse(message.message));
         await fileRef.putData(bytes);
-        return fileRef.getDownloadURL();
+        return await fileRef.getDownloadURL();
       } else {
         final file = File(filePath ?? message.message);
         final isFileExist = file.existsSync();
         if (!isFileExist) throw Exception('File Not Exist!');
         await fileRef.putFile(file);
-        return fileRef.getDownloadURL();
+        return await fileRef.getDownloadURL();
       }
     } catch (_) {
       if (retry == 0) rethrow;

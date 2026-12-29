@@ -1,5 +1,6 @@
 import 'package:chatview_utils/chatview_utils.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../../chatview_connect.dart';
 import '../../extensions.dart';
@@ -17,6 +18,10 @@ abstract final class ChatViewFireStoreCollections {
 
   static const String _createdAt = 'createdAt';
   static const String _updateAt = 'update_at';
+
+  /// The second update time key of [Message.toJson], which [Message.fromJson]
+  /// reads first. Documents only keep [_updateAt] up to date.
+  static const String _updatedAt = 'updated_at';
 
   static final _firestoreInstance = FirebaseFirestore.instance;
 
@@ -45,12 +50,14 @@ abstract final class ChatViewFireStoreCollections {
         : _firestoreInstance.doc(documentPath).collection(messagesCollection);
 
     return collectionRef.withConverter(
-      fromFirestore: _messageFromFirestore,
-      toFirestore: _messageToFirestore,
+      fromFirestore: messageFromFirestore,
+      toFirestore: messageToFirestore,
     );
   }
 
-  static Message? _messageFromFirestore(
+  /// Reads a message from its Firestore document.
+  @visibleForTesting
+  static Message? messageFromFirestore(
     DocumentSnapshot<Map<String, dynamic>> snapshot,
     SnapshotOptions? options,
   ) {
@@ -66,18 +73,21 @@ abstract final class ChatViewFireStoreCollections {
       final updateAt = updateAtJson is Timestamp
           ? updateAtJson.toDate().toLocal().toIso8601String()
           : updateAtJson;
-      data[_updateAt] = updateAt;
+      data[_updatedAt] = updateAt;
       return Message.fromJson(data).copyWith(id: snapshot.id);
     } on FormatException catch (_) {
       return null;
     }
   }
 
-  static Map<String, dynamic> _messageToFirestore(
+  /// Converts a message to its Firestore document.
+  @visibleForTesting
+  static Map<String, dynamic> messageToFirestore(
     Message? message,
     SetOptions? options,
   ) {
     final data = message?.toJson(includeNullValues: false) ?? {};
+    data.remove(_updatedAt);
     if (message?.createdAt case final createAtDateTime?) {
       data[_createdAt] = createAtDateTime.isNow
           ? FieldValue.serverTimestamp()

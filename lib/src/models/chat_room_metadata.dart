@@ -71,7 +71,7 @@ final class ChatRoomMetadata {
     return [
       for (var i = 0; i < otherUsersLength; i++)
         // Filters out null values from the list.
-        if (otherUsers[i].profilePhoto case final profilePic?) profilePic,
+        ?otherUsers[i].profilePhoto,
     ];
   }
 

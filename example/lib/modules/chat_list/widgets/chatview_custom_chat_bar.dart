@@ -246,7 +246,7 @@ class _ChatViewCustomChatBarState extends State<ChatViewCustomChatBar> {
                       duration: const Duration(milliseconds: 400),
                       child: ValueListenableBuilder(
                         valueListenable: _hasTextNotifier,
-                        builder: (_, hasText, __) {
+                        builder: (_, hasText, _) {
                           if (isRecordingValue) {
                             return Row(
                               children: [

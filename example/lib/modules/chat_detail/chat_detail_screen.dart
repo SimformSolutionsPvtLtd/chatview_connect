@@ -94,7 +94,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
             ),
             appBar: ValueListenableBuilder(
               valueListenable: _displayMetadataNotifier,
-              builder: (_, displayMetadata, __) {
+              builder: (_, displayMetadata, _) {
                 final metadata = displayMetadata ?? _chatRoomMetadata?.metadata;
                 final roomType =
                     _chatRoomMetadata?.chatRoomType ?? ChatRoomType.oneToOne;
@@ -427,7 +427,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
     switch (operation) {
       case ChatOperation.addDemoMessage:
         final messages = MessagesData.getMessages([
-          ...controller.otherUsers.map((e) => e.id).toList(),
+          ...controller.otherUsers.map((e) => e.id),
           currentUser,
         ]);
         final messagesLength = messages.length;

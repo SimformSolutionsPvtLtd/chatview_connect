@@ -36,7 +36,7 @@ class _CreateChatScreenState extends State<CreateChatScreen> {
             return ListView.separated(
               itemCount: usersLength,
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (_, index) {
                 if (index == lastLength) {
                   return FilledButton(

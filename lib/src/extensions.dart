@@ -320,9 +320,6 @@ extension ChatRoomsListExtension on List<ChatRoom?> {
   /// operations on the resulting list can be performed without null checks.
   List<ChatRoom> get toNonEmpty {
     final chatsLength = length;
-    return [
-      for (var i = 0; i < chatsLength; i++)
-        if (this[i] case final chat?) chat,
-    ];
+    return [for (var i = 0; i < chatsLength; i++) ?this[i]];
   }
 }

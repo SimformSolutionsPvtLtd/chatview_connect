@@ -9,6 +9,8 @@
 * **Breaking**: [76](https://github.com/SimformSolutionsPvtLtd/chatview_connect/pull/76)
   Update `cloud_firestore` to `^7.0.0` and `firebase_storage` to `^14.0.0`. Apps that use
   Firebase packages directly must update them too, for example `firebase_core` to 5.x.
+* **Feat**: Add `ChatManager.onEditTap()` to edit text messages. Update your Firestore rules so that
+  only the sender can edit a message.
 * **Chore**: [68](https://github.com/SimformSolutionsPvtLtd/chatview_connect/pull/68) Use
   `flutter/foundation.dart` instead of the deprecated Material import.
 * **Fix**: [69](https://github.com/SimformSolutionsPvtLtd/chatview_connect/pull/69) Fix

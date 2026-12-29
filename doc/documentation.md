@@ -175,6 +175,9 @@ ChatView(
     message,
     batchSize: 8,
   ),
+  // Editing messages
+  features: const ChatViewFeatures(enableMessageEditing: true),
+  onEditTap: _chatController.onEditTap,
   // Unsending messages
   messageActionsPopupConfig: MessageActionsPopupConfig(
     onUnsendTap: _chatController.onUnsendTap,
@@ -194,6 +197,21 @@ ChatView(
   // ...
 )
 ```
+
+### Editing messages
+
+`onEditTap` saves the new text and the edit time of a text message. The message then shows the
+*Edited* label, and keeps its place in the chat and in the chat list.
+
+With a custom `sendMessageBuilder`, `ChatView.onEditTap` is not called. Get the message to edit from
+`MessageActionsPopupConfig.onEditTap`, and save it from your own text field:
+
+```dart
+_chatController.onEditTap(message, message.copyWith(message: newText));
+```
+
+To let only the sender edit a message, update your Firestore rules to the
+[latest version](#firebase-security-rules).
 
 # Advanced Usage
 
@@ -348,6 +366,7 @@ The `chats` collection contains chat room details.
        ├── voice_message_duration: string (optional)
        ├── update: map (optional)
        ├── update_at: Timestamp (optional)
+       ├── edited_at: Timestamp (optional, set when the message text is edited)
 
 📂 users (Subcollection under chats)
    ├── 📄 {userId} (Document)
@@ -519,10 +538,16 @@ service cloud.firestore {
         	return "update_at" in data || "status" in data || "update" in data;
         }
 
+        // Only the sender can edit the message text.
+        function isAllowedEdit() {
+          let changedKeys = request.resource.data.diff(resource.data).affectedKeys();
+          return !changedKeys.hasAny(["message", "edited_at", "sentBy"]) || resource.data.sentBy == request.auth.uid;
+        }
+
         allow create: if isValidMessageCollection(collection) && isSignedIn() && checkIsUserMember(request.auth.uid) && isValidMessage();
         allow read: if isValidMessageCollection(collection) && isUserInChatRoom();
         allow delete: if isValidMessageCollection(collection) && isUserInChatRoom() && checkIsUserMember(request.auth.uid);
-        allow update: if isValidMessageCollection(collection) && isUserInChatRoom() && checkIsUserMember(request.auth.uid) && isValidUpdate();
+        allow update: if isValidMessageCollection(collection) && isUserInChatRoom() && checkIsUserMember(request.auth.uid) && isValidUpdate() && isAllowedEdit();
       }
 
       match /users/{userId} {

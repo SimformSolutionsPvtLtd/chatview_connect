@@ -526,6 +526,28 @@ final class ChatManager extends ChatController {
     );
   }
 
+  /// Saves an edited text message. Pass it to `ChatView.onEditTap`.
+  ///
+  /// The message shows the "Edited" label, and keeps its place in the chat and
+  /// in the chat list.
+  ///
+  /// **Parameters:**
+  /// - (required): [message] The message before the edit.
+  /// - (required): [updatedMessage] The message with the new text. Only its
+  /// text is saved.
+  Future<void> onEditTap(Message message, Message updatedMessage) {
+    if (!_isInitialized) return Future.value();
+    return _database.editMessage(
+      chatId: chatRoomId,
+      messageId: message.id,
+      text: updatedMessage.message,
+      // Not `updatedMessage.editedAt`: a copy of a message that was edited
+      // before still has the time of the old edit.
+      editedAt: DateTime.now(),
+      retry: ChatViewConnectConstants.defaultRetry,
+    );
+  }
+
   /// Updates the reaction of a user on a message with the selected emoji.
   ///
   /// **Parameters:**

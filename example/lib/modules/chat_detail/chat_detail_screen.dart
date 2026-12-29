@@ -57,6 +57,8 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
   final ValueNotifier<ChatRoomDisplayMetadata?> _displayMetadataNotifier =
       ValueNotifier(null);
 
+  final ValueNotifier<Message?> _editingMessage = ValueNotifier(null);
+
   @override
   void initState() {
     super.initState();
@@ -91,6 +93,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
               enableOtherUserName: false,
               enableOtherUserProfileAvatar: false,
               lastSeenAgoBuilderVisibility: false,
+              enableMessageEditing: true,
             ),
             appBar: ValueListenableBuilder(
               valueListenable: _displayMetadataNotifier,
@@ -327,6 +330,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
             sendMessageBuilder: (replyMessage) => ChatViewCustomChatBar(
               chatController: chatController,
               replyMessage: replyMessage ?? const ReplyMessage(),
+              editingMessage: _editingMessage,
               onAttachPressed: () => ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text('Attach button pressed')),
               ),
@@ -334,6 +338,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
             ),
             messageActionsPopupConfig: MessageActionsPopupConfig(
               onUnsendTap: chatController.onUnsendTap,
+              onEditTap: (message) => _editingMessage.value = message,
             ),
             reactionPopupConfig: ReactionPopupConfig(
               backgroundColor: Colors.white,
@@ -362,6 +367,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
     _chatController
       ?..updateUserActiveStatus(UserActiveStatus.offline)
       ..dispose();
+    _editingMessage.dispose();
     super.dispose();
   }
 

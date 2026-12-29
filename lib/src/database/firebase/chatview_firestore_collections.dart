@@ -16,7 +16,9 @@ import 'chatview_firestore_path.dart';
 abstract final class ChatViewFireStoreCollections {
   const ChatViewFireStoreCollections._();
 
+  static const String _message = 'message';
   static const String _createdAt = 'createdAt';
+  static const String _editedAt = 'edited_at';
   static const String _updateAt = 'update_at';
 
   /// The second update time key of [Message.toJson], which [Message.fromJson]
@@ -74,6 +76,9 @@ abstract final class ChatViewFireStoreCollections {
           ? updateAtJson.toDate().toLocal().toIso8601String()
           : updateAtJson;
       data[_updatedAt] = updateAt;
+      if (data[_editedAt] case final Timestamp editedAt) {
+        data[_editedAt] = editedAt.toDate().toLocal().toIso8601String();
+      }
       return Message.fromJson(data).copyWith(id: snapshot.id);
     } on FormatException catch (_) {
       return null;
@@ -98,8 +103,20 @@ abstract final class ChatViewFireStoreCollections {
           ? FieldValue.serverTimestamp()
           : Timestamp.fromDate(updateAtDateTime);
     }
+    if (message?.editedAt case final editedAt?) {
+      data[_editedAt] = Timestamp.fromDate(editedAt);
+    }
     return data;
   }
+
+  /// The fields that an edit changes in a message document.
+  ///
+  /// Leaves [_updateAt] out on purpose: the chat list picks the last message
+  /// by it, so changing it would show an old edited message as the latest one.
+  static Map<String, dynamic> messageEditToFirestore({
+    required String text,
+    required DateTime editedAt,
+  }) => {_message: text, _editedAt: Timestamp.fromDate(editedAt)};
 
   /// Collection reference for chat rooms.
   ///

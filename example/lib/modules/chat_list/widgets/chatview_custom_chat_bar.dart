@@ -15,6 +15,7 @@ class ChatViewCustomChatBar extends StatefulWidget {
   const ChatViewCustomChatBar({
     required this.chatController,
     required this.replyMessage,
+    required this.editingMessage,
     this.onAttachPressed,
     this.onSendTap,
     super.key,
@@ -22,6 +23,9 @@ class ChatViewCustomChatBar extends StatefulWidget {
 
   final ChatManager chatController;
   final ReplyMessage replyMessage;
+
+  /// The message being edited, or `null` when a new message is written.
+  final ValueNotifier<Message?> editingMessage;
   final VoidCallback? onAttachPressed;
   final void Function(String, ReplyMessage, MessageType)? onSendTap;
 
@@ -56,6 +60,20 @@ class _ChatViewCustomChatBarState extends State<ChatViewCustomChatBar> {
       controller = RecorderController();
     }
     _textController.addListener(_onTextChanged);
+    widget.editingMessage.addListener(_onEditingMessageChanged);
+  }
+
+  @override
+  void didUpdateWidget(ChatViewCustomChatBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Replying to a message cancels the edit.
+    if (oldWidget.replyMessage.message.isEmpty &&
+        _replyMessage.message.isNotEmpty &&
+        widget.editingMessage.value != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.editingMessage.value = null;
+      });
+    }
   }
 
   @override
@@ -74,6 +92,28 @@ class _ChatViewCustomChatBarState extends State<ChatViewCustomChatBar> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            ValueListenableBuilder(
+              valueListenable: widget.editingMessage,
+              builder: (_, editingMessage, _) => editingMessage == null
+                  ? const SizedBox.shrink()
+                  : Material(
+                      type: MaterialType.transparency,
+                      child: ListTile(
+                        dense: true,
+                        leading: const Icon(Icons.edit),
+                        title: Text(PackageStrings.currentLocale.editing),
+                        subtitle: Text(
+                          editingMessage.message,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        trailing: IconButton(
+                          onPressed: () => widget.editingMessage.value = null,
+                          icon: SvgPicture.asset(AppIcons.closeCircular),
+                        ),
+                      ),
+                    ),
+            ),
             if (_replyMessage.message.isNotEmpty)
               Container(
                 padding: const EdgeInsets.fromLTRB(8, 8, 7.5, 7.5),
@@ -357,6 +397,7 @@ class _ChatViewCustomChatBarState extends State<ChatViewCustomChatBar> {
         recorder.dispose();
       }
     }
+    widget.editingMessage.removeListener(_onEditingMessageChanged);
     _textController.removeListener(_onTextChanged);
     _textController.dispose();
     _focusNode.dispose();
@@ -365,6 +406,14 @@ class _ChatViewCustomChatBarState extends State<ChatViewCustomChatBar> {
 
   void _onTextChanged() {
     _hasTextNotifier.value = _textController.text.trim().isNotEmpty;
+  }
+
+  void _onEditingMessageChanged() {
+    final message = widget.editingMessage.value;
+    _textController.text = message?.message ?? '';
+    if (message == null) return;
+    ChatView.closeReplyMessageView(context);
+    _focusNode.requestFocus();
   }
 
   Future<void> _cancelRecording() async {
@@ -403,6 +452,17 @@ class _ChatViewCustomChatBarState extends State<ChatViewCustomChatBar> {
   void _sendMessage() {
     final text = _textController.text.trim();
     if (text.isNotEmpty) {
+      if (widget.editingMessage.value case final message?) {
+        if (text != message.message) {
+          widget.chatController.onEditTap(
+            message,
+            message.copyWith(message: text),
+          );
+        }
+        // Clears the text field too.
+        widget.editingMessage.value = null;
+        return;
+      }
       ChatView.closeReplyMessageView(context);
       widget.onSendTap?.call(text, _replyMessage, MessageType.text);
       _textController.clear();

@@ -152,7 +152,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
             ],
           ),
         ),
-        separatorBuilder: (_, __) =>
+        separatorBuilder: (_, _) =>
             Divider(height: 1, indent: 80, endIndent: 0, color: _theme.divider),
         menuConfig: ChatMenuConfig(
           highlightColor: AppColors.menuHighlight,

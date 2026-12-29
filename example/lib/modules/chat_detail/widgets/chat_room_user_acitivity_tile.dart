@@ -22,7 +22,7 @@ class ChatRoomUserActivityTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return ValueListenableBuilder(
       valueListenable: usersActivitiesNotifier,
-      builder: (_, usersActivity, __) {
+      builder: (_, usersActivity, _) {
         final otherUsers = chatController.otherActiveUsers;
         final otherUsersLength = otherUsers.length;
         final otherUsersLastIndex = otherUsersLength - 1;

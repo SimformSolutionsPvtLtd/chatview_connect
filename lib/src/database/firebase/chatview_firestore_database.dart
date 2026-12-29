@@ -146,10 +146,7 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
       mapper: (docSnapshot) {
         final messages = docSnapshot.docs;
         final messagesLength = messages.length;
-        return [
-          for (var i = 0; i < messagesLength; i++)
-            if (messages[i].data() case final message?) message,
-        ];
+        return [for (var i = 0; i < messagesLength; i++) ?messages[i].data()];
       },
     );
   }
@@ -480,10 +477,7 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
   List<ChatUser> _getUsersFromSnapshot(QuerySnapshot<ChatUser?> result) {
     final docs = result.docs;
     final docsLength = docs.length;
-    return <ChatUser>[
-      for (var i = 0; i < docsLength; i++)
-        if (docs[i].data() case final chatUser?) chatUser,
-    ];
+    return <ChatUser>[for (var i = 0; i < docsLength; i++) ?docs[i].data()];
   }
 
   @override
@@ -1149,7 +1143,7 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
   }) async {
     final data = <String, dynamic>{
       if (groupName?.isNotEmpty ?? false) _groupName: groupName,
-      if (groupProfilePic != null) _groupPhotoUrl: groupProfilePic,
+      _groupPhotoUrl: ?groupProfilePic,
     };
 
     if (data.isEmpty) return true;
@@ -1798,8 +1792,7 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
       final allMessagesLength = allMessageDocs.length;
 
       return [
-        for (var i = 0; i < allMessagesLength; i++)
-          if (allMessageDocs[i].data() case final message?) message,
+        for (var i = 0; i < allMessagesLength; i++) ?allMessageDocs[i].data(),
       ];
     } on FirebaseException catch (_) {
       if (retry == 0) return List<Message>.empty();
@@ -1842,10 +1835,7 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
       final docs = previousMessagesSnapshot.docs;
       final docsLength = docs.length;
 
-      return [
-        for (var i = 0; i < docsLength; i++)
-          if (docs[i].data() case final message?) message,
-      ];
+      return [for (var i = 0; i < docsLength; i++) ?docs[i].data()];
     } on FirebaseException catch (_) {
       if (retry == 0) return List<Message>.empty();
       return getPreviousMessages(
@@ -1885,10 +1875,7 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
       final docs = nextMessagesSnapshot.docs;
       final docsLength = docs.length;
 
-      return [
-        for (var i = 0; i < docsLength; i++)
-          if (docs[i].data() case final message?) message,
-      ];
+      return [for (var i = 0; i < docsLength; i++) ?docs[i].data()];
     } on FirebaseException catch (_) {
       if (retry == 0) return List<Message>.empty();
       return getNextMessages(

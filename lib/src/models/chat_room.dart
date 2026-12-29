@@ -166,7 +166,7 @@ class ChatRoom {
     return [
       for (var i = 0; i < usersLength; i++)
         // Filters out null values from the list.
-        if (users[i].chatUser?.profilePhoto case final profilePic?) profilePic,
+        ?users[i].chatUser?.profilePhoto,
     ];
   }
 

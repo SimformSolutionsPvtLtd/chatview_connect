@@ -1,6 +1,6 @@
 import 'package:chatview/chatview.dart';
 import 'package:chatview_connect/chatview_connect.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../chat_detail/chat_detail_screen.dart';
 import 'widgets/create_chat_tile.dart';

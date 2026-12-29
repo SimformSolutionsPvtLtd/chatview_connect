@@ -1,5 +1,5 @@
 import 'package:chatview/chatview.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ChatUserAvatar extends StatelessWidget {
   const ChatUserAvatar({

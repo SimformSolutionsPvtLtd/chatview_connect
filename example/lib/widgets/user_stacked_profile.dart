@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class UserStackedProfile extends StatelessWidget {
   const UserStackedProfile({required this.usersProfileURLs, super.key});

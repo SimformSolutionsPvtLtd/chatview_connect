@@ -22,7 +22,7 @@ environment:
   flutter: '>=3.47.0'
 
 dependencies:
-  chatview_utils: ">=3.1.0 <3.2.0"
+  chatview_utils: ^4.0.0
 
   cloud_firestore: ^6.1.1
   firebase_storage: ^13.0.5

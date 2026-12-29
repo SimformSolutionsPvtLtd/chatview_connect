@@ -1,7 +1,7 @@
 import 'package:chatview/chatview.dart';
 import 'package:chatview_connect/chatview_connect.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -160,7 +160,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
           pinStatusCallback: _chatListController.pinChat,
           muteStatusCallback: _chatListController.muteChat,
         ),
-        tileConfig: ListTileConfig(
+        tileConfig: ChatTileConfig(
           lastMessageIconColor: _theme.iconColor,
           onTap: (chat) => Navigator.push(
             context,
@@ -202,8 +202,8 @@ class _ChatListScreenState extends State<ChatListScreen> {
               ),
             },
           ),
-          pinIconConfig: PinIconConfig(
-            widget: SvgPicture.asset(AppIcons.pinned),
+          pinIconConfig: StatusIconConfig(
+            icon: SvgPicture.asset(AppIcons.pinned),
           ),
           typingStatusConfig: TypingStatusConfig(
             textBuilder: (chat) => 'Typing...',
@@ -270,8 +270,8 @@ class _ChatListScreenState extends State<ChatListScreen> {
             return list;
           },
         ),
-        stateConfig: ListStateConfig(
-          noSearchChatsWidgetConfig: ChatViewStateWidgetConfiguration(
+        stateConfig: ChatListStateConfig(
+          noSearchChatsWidgetConfig: StateWidgetConfig(
             title: filter.isAll ? null : 'No ${filter.label} Chats',
           ),
         ),

@@ -5,7 +5,7 @@ import 'package:audio_waveforms/audio_waveforms.dart';
 import 'package:chatview/chatview.dart';
 import 'package:chatview_connect/chatview_connect.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../values/app_colors.dart';
@@ -34,7 +34,7 @@ class _ChatViewCustomChatBarState extends State<ChatViewCustomChatBar> {
 
   RecorderController? controller;
 
-  final voiceRecordingConfig = const VoiceRecordingConfiguration();
+  final voiceRecordingConfig = const VoiceRecordingConfig();
   final isRecording = ValueNotifier(false);
   final _focusNode = FocusNode();
   final _textController = TextEditingController();

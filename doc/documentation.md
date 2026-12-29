@@ -150,15 +150,15 @@ ChatView(
   // Sending messages and uploading media (image, or custom)
   // audio files are not uploaded, as network audio is not compatible with `chatview`.
   onSendTap: _chatController.onSendTap,
-  sendMessageConfig: SendMessageConfiguration(
-    textFieldConfig: TextFieldConfiguration(
+  messageInputConfig: MessageInputConfig(
+    textFieldConfig: TextFieldConfig(
       // Managing typing indicators 
       // Note: automatic for one-to-one chats, manual for groups chats
       onMessageTyping: _chatController.onMessageTyping,
     ),
   ),
-  chatBubbleConfig: ChatBubbleConfiguration(
-    inComingChatBubbleConfig: ChatBubble(
+  chatBubbleConfig: ChatBubbleConfig(
+    incomingBubbleStyle: ChatBubbleStyle(
       // Tracking message read status
       onMessageRead: (message) => _chatController.onMessageRead(
         message.copyWith(status: MessageStatus.read),
@@ -173,19 +173,19 @@ ChatView(
     batchSize: 8,
   ),
   // Unsending messages
-  replyPopupConfig: ReplyPopupConfiguration(
+  messageActionsPopupConfig: MessageActionsPopupConfig(
     onUnsendTap: _chatController.onUnsendTap,
   ),
   // Loads a reply message and its surrounding context
   // in the chat room for a given message ID.
-  repliedMessageConfig: RepliedMessageConfiguration(
+  repliedMessageConfig: RepliedMessageConfig(
     loadOldReplyMessage: (messageId) => _chatController.loadOldReplyMessage(
       messageId,
       batchSize: 8,
     ),
   ),
   // Updating reactions
-  reactionPopupConfig: ReactionPopupConfiguration(
+  reactionPopupConfig: ReactionPopupConfig(
     userReactionCallback: _chatController.userReactionCallback,
   ),
   // ...

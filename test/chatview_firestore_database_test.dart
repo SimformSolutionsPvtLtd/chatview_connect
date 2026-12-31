@@ -129,11 +129,11 @@ void main() {
         ).doc(chatId);
 
     /// Records the last message of every chat update as `chatId: message`.
-    Future<void> listenToChats() async {
+    Future<void> listenToChats({bool includeEmptyChats = true}) async {
       final subscription = database
           .chatRoomChangesStream(
             userId: 'alice',
-            includeEmptyChats: true,
+            includeEmptyChats: includeEmptyChats,
             includeUnreadMessagesCount: false,
             onRemovedChat: removedChats.add,
           )
@@ -214,6 +214,48 @@ void main() {
       await sendMessage(chatA, 'to A');
       await sendMessage(chatB, 'to B');
       expect(updates, ['$chatA: to A', '$chatB: to B']);
+    });
+
+    test(
+      'empty one-to-one chats are hidden until their first message',
+      () async {
+        final chatA = (await database.createOneToOneChat(
+          userId: 'alice',
+          otherUserId: 'bob',
+        ))!;
+        final chatB = (await database.createOneToOneChat(
+          userId: 'alice',
+          otherUserId: 'eve',
+        ))!;
+        await sendMessage(chatA, 'to A');
+
+        await listenToChats(includeEmptyChats: false);
+        expect(updates, ['$chatA: to A']);
+
+        await sendMessage(chatB, 'to B');
+        expect(updates, ['$chatA: to A', '$chatB: to B']);
+      },
+    );
+
+    test('a one-to-one chat is removed when its only message is', () async {
+      final chatId = (await database.createOneToOneChat(
+        userId: 'alice',
+        otherUserId: 'bob',
+      ))!;
+      await sendMessage(chatId, 'first');
+      await listenToChats(includeEmptyChats: false);
+      expect(updates, ['$chatId: first']);
+      expect(removedChats, isEmpty);
+
+      final messages = await ChatViewFireStoreCollections.messageCollection(
+        'chats/$chatId',
+      ).get();
+      await messages.docs.single.reference.delete();
+      await pumpEventQueue();
+      expect(removedChats, [chatId]);
+
+      await sendMessage(chatId, 'second');
+      expect(updates, ['$chatId: first', '$chatId: second']);
     });
   });
 }

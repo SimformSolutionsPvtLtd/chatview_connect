@@ -467,6 +467,8 @@ abstract interface class DatabaseService {
   ///   will always be `0`.
   /// - (required): [onRemovedChat] A callback function that is triggered
   /// when a chat room is removed. Receives the chat room ID as a parameter.
+  /// If [includeEmptyChats] is `false`, it is also triggered for one-to-one
+  /// chats without messages, even if the stream never emitted them.
   /// - (optional): [limit] specifies the maximum number of chat rooms to
   /// monitor for changes. If not specified, all chat rooms will be monitored
   /// by default.

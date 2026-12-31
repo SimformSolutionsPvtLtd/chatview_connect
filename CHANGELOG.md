@@ -26,6 +26,8 @@
   member, and only the user can pin or mute a chat for themselves.
 * **Fix**: Fix the rules in the documentation blocking members from being removed from or added back to a
   group.
+* **Fix**: [81](https://github.com/SimformSolutionsPvtLtd/chatview_connect/issues/81) Fix the chat list no
+  longer updating existing chats after a chat is added or removed.
 * **Chore**: [68](https://github.com/SimformSolutionsPvtLtd/chatview_connect/pull/68) Use
   `flutter/foundation.dart` instead of the deprecated Material import.
 * **Fix**: [69](https://github.com/SimformSolutionsPvtLtd/chatview_connect/pull/69) Fix

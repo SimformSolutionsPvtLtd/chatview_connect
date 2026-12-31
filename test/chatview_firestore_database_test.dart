@@ -1,6 +1,8 @@
 import 'package:chatview_connect/chatview_connect.dart';
 import 'package:chatview_connect/src/database/firebase/chatview_firestore_collections.dart';
 import 'package:chatview_connect/src/database/firebase/chatview_firestore_database.dart';
+import 'package:chatview_connect/src/models/user_chat_metadata.dart';
+import 'package:chatview_utils/chatview_utils.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -98,6 +100,121 @@ void main() {
     ]) {
       expect(await read(path), isNull, reason: path);
     }
+  });
+
+  group('chatRoomChangesStream', () {
+    late List<String> updates;
+    late List<Object> errors;
+    late List<String> removedChats;
+    var messageCount = 0;
+
+    Future<void> sendMessage(String chatId, String text) async {
+      final createdAt = DateTime(2030).add(Duration(minutes: messageCount++));
+      await ChatViewFireStoreCollections.messageCollection('chats/$chatId').add(
+        Message(
+          message: text,
+          createdAt: createdAt,
+          updatedAt: createdAt,
+          sentBy: 'bob',
+        ),
+      );
+      await pumpEventQueue();
+    }
+
+    // Changes made with a plain `firestore.doc()` don't work here: the fake
+    // then reports all chats as added instead of only the changed one.
+    DocumentReference<UserChatMetadata?> chatEntry(String chatId) =>
+        ChatViewFireStoreCollections.userConversationsCollection(
+          userId: 'alice',
+        ).doc(chatId);
+
+    /// Records the last message of every chat update as `chatId: message`.
+    Future<void> listenToChats() async {
+      final subscription = database
+          .chatRoomChangesStream(
+            userId: 'alice',
+            includeEmptyChats: true,
+            includeUnreadMessagesCount: false,
+            onRemovedChat: removedChats.add,
+          )
+          .listen(
+            (chat) =>
+                updates.add('${chat.chatId}: ${chat.lastMessage?.message}'),
+            onError: errors.add,
+          );
+      addTearDown(subscription.cancel);
+      await pumpEventQueue();
+    }
+
+    setUp(() {
+      updates = [];
+      errors = [];
+      removedChats = [];
+    });
+
+    tearDown(() => expect(errors, isEmpty));
+
+    test('existing chats keep updating after a chat is added', () async {
+      final chatA = await createGroup();
+      final chatB = await createGroup();
+      await listenToChats();
+
+      final chatC = await createGroup();
+      await pumpEventQueue();
+      updates.clear();
+
+      await sendMessage(chatA, 'to A');
+      await sendMessage(chatB, 'to B');
+      await sendMessage(chatC, 'to C');
+      expect(updates, ['$chatA: to A', '$chatB: to B', '$chatC: to C']);
+    });
+
+    test('existing chats keep updating after a chat is removed', () async {
+      final chatA = await createGroup();
+      final chatB = await createGroup();
+      await listenToChats();
+
+      await database.deleteChat(retry: 0, chatId: chatB);
+      await pumpEventQueue();
+      expect(removedChats, [chatB]);
+      updates.clear();
+
+      await sendMessage(chatA, 'to A');
+      expect(updates, ['$chatA: to A']);
+    });
+
+    test('a removed chat updates again only once it is added back', () async {
+      final chatA = await createGroup();
+      final chatB = await createGroup();
+      await listenToChats();
+
+      await chatEntry(chatB).delete();
+      await pumpEventQueue();
+      updates.clear();
+      await sendMessage(chatB, 'while removed');
+      expect(updates, isEmpty);
+
+      await chatEntry(chatB).set(const UserChatMetadata());
+      await pumpEventQueue();
+      updates.clear();
+      await sendMessage(chatB, 'added back');
+      await sendMessage(chatA, 'to A');
+      expect(updates, ['$chatB: added back', '$chatA: to A']);
+    });
+
+    test('a chat updates once per message after its entry changes', () async {
+      final chatA = await createGroup();
+      final chatB = await createGroup();
+      await listenToChats();
+
+      await chatEntry(chatA).set(const UserChatMetadata(userId: 'bob'));
+      await pumpEventQueue();
+      updates.clear();
+
+      await sendMessage(chatA, 'to A');
+      await sendMessage(chatB, 'to B');
+      expect(updates, ['$chatA: to A', '$chatB: to B']);
+    });
   });
 }
 

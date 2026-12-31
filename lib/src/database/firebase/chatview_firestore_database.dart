@@ -889,6 +889,7 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
                 lastMessage: message,
                 includeEmptyChats: includeEmptyChats,
                 includeUnreadMessagesCount: includeUnreadMessagesCount,
+                onEmptyChat: onRemovedChat,
               ),
             );
           }),
@@ -901,16 +902,19 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
     required Message? lastMessage,
     required bool includeEmptyChats,
     required bool includeUnreadMessagesCount,
+    ValueSetter<String>? onEmptyChat,
   }) {
     return _chatRoomStream(userId: userId, chatRoomId: chatId)
         .distinct((previous, next) => previous == next)
         .where((chatRoom) {
-          final isInvalidChatRoom =
-              chatRoom == null ||
-              (!includeEmptyChats &&
-                  chatRoom.chatRoomType.isOneToOne &&
-                  chatRoom.lastMessage == null);
-          return !isInvalidChatRoom;
+          if (chatRoom == null) return false;
+          final isHiddenEmptyChat =
+              !includeEmptyChats &&
+              chatRoom.chatRoomType.isOneToOne &&
+              lastMessage == null;
+          // The chat may already be shown if its only message was deleted.
+          if (isHiddenEmptyChat) onEmptyChat?.call(chatId);
+          return !isHiddenEmptyChat;
         })
         .cast<ChatRoom>()
         .switchMap((chatRoom) {

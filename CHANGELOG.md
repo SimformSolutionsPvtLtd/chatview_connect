@@ -28,6 +28,8 @@
   group.
 * **Fix**: [81](https://github.com/SimformSolutionsPvtLtd/chatview_connect/issues/81) Fix the chat list no
   longer updating existing chats after a chat is added or removed.
+* **Fix**: Fix `includeEmptyChats: false` hiding one-to-one chats that have messages. With this
+  option, a one-to-one chat now also leaves the list when its only message is deleted.
 * **Chore**: [68](https://github.com/SimformSolutionsPvtLtd/chatview_connect/pull/68) Use
   `flutter/foundation.dart` instead of the deprecated Material import.
 * **Fix**: [69](https://github.com/SimformSolutionsPvtLtd/chatview_connect/pull/69) Fix

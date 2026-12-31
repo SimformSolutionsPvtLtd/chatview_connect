@@ -865,41 +865,34 @@ final class ChatViewFireStoreDatabase implements DatabaseService {
           userId: userId,
         );
 
+    // `docChanges` only has the chats that changed, so each chat keeps its own
+    // listeners. A change replaces or stops only the listeners of that chat.
     return chatRoomCollection
         .snapshots()
-        .where((snapshot) => snapshot.docChanges.isNotEmpty)
-        .switchMap((userChatsSnapshot) {
-          final docs = userChatsSnapshot.docChanges;
-          final docsLength = docs.length;
-
-          final streams = <Stream<ChatRoom>>[];
-
-          for (var i = 0; i < docsLength; i++) {
-            final snapshot = docs[i];
-            final chatId = snapshot.doc.id;
-            if (snapshot.type == DocumentChangeType.removed) {
+        .expand((snapshot) => snapshot.docChanges)
+        .groupBy((change) => change.doc.id)
+        .flatMap(
+          (chatChanges) => chatChanges.switchMap((change) {
+            final chatId = change.doc.id;
+            if (change.type == DocumentChangeType.removed) {
               onRemovedChat?.call(chatId);
-              continue;
+              return const Stream.empty();
             }
 
-            streams.add(
-              _getLastMessageStream(
-                chatRoomId: chatId,
+            return _getLastMessageStream(
+              chatRoomId: chatId,
+              userId: userId,
+            ).switchMap(
+              (message) => _retrieveChatRoomWithParticipants(
                 userId: userId,
-              ).switchMap(
-                (message) => _retrieveChatRoomWithParticipants(
-                  userId: userId,
-                  chatId: chatId,
-                  lastMessage: message,
-                  includeEmptyChats: includeEmptyChats,
-                  includeUnreadMessagesCount: includeUnreadMessagesCount,
-                ),
+                chatId: chatId,
+                lastMessage: message,
+                includeEmptyChats: includeEmptyChats,
+                includeUnreadMessagesCount: includeUnreadMessagesCount,
               ),
             );
-          }
-
-          return Rx.merge(streams);
-        });
+          }),
+        );
   }
 
   Stream<ChatRoom> _retrieveChatRoomWithParticipants({
